@@ -1,0 +1,2332 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HotelPro - Housekeeping Management</title>
+
+```
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, Helvetica, sans-serif;
+    }
+
+    :root {
+        --primary: #2563eb;
+        --primary-dark: #1d4ed8;
+        --background: #f5f7fb;
+        --card: #ffffff;
+        --text: #172033;
+        --muted: #7b8498;
+        --border: #e5e7eb;
+        --success: #16a34a;
+        --warning: #f59e0b;
+        --danger: #dc2626;
+        --purple: #7c3aed;
+        --cyan: #0891b2;
+    }
+
+    body {
+        background: var(--background);
+        color: var(--text);
+    }
+
+    /* =========================
+       SIDEBAR
+    ========================== */
+
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 250px;
+        height: 100vh;
+        background: #0f172a;
+        color: white;
+        padding: 20px 15px;
+        z-index: 1000;
+        transition: 0.3s;
+    }
+
+    .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 10px 30px;
+    }
+
+    .logo-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        background: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+    }
+
+    .logo h2 {
+        font-size: 20px;
+    }
+
+    .logo span {
+        color: #60a5fa;
+    }
+
+    .menu-title {
+        color: #64748b;
+        font-size: 11px;
+        margin: 18px 10px 8px;
+        text-transform: uppercase;
+        font-weight: bold;
+    }
+
+    .menu a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        margin: 4px 0;
+        color: #cbd5e1;
+        text-decoration: none;
+        border-radius: 9px;
+        font-size: 14px;
+    }
+
+    .menu a:hover,
+    .menu a.active {
+        background: #1e3a8a;
+        color: white;
+    }
+
+    .logout {
+        position: absolute;
+        bottom: 20px;
+        left: 15px;
+        right: 15px;
+    }
+
+    /* =========================
+       MAIN
+    ========================== */
+
+    .main {
+        margin-left: 250px;
+        min-height: 100vh;
+    }
+
+    .navbar {
+        height: 72px;
+        background: white;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 30px;
+    }
+
+    .left-nav {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .menu-btn {
+        display: none;
+        border: none;
+        background: none;
+        font-size: 24px;
+        cursor: pointer;
+    }
+
+    .search {
+        width: 330px;
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 10px 14px;
+        display: flex;
+        gap: 8px;
+    }
+
+    .search input {
+        width: 100%;
+        border: none;
+        outline: none;
+        background: transparent;
+    }
+
+    .right-nav {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .notification {
+        position: relative;
+        font-size: 20px;
+        cursor: pointer;
+    }
+
+    .notification span {
+        position: absolute;
+        top: -7px;
+        right: -7px;
+        width: 16px;
+        height: 16px;
+        background: red;
+        color: white;
+        border-radius: 50%;
+        font-size: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .dark-btn {
+        border: none;
+        background: none;
+        font-size: 20px;
+        cursor: pointer;
+    }
+
+    .profile {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+    .avatar {
+        width: 38px;
+        height: 38px;
+        background: #dbeafe;
+        color: #1d4ed8;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+    }
+
+    /* =========================
+       CONTENT
+    ========================== */
+
+    .content {
+        padding: 30px;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+    .page-header h1 {
+        font-size: 28px;
+    }
+
+    .page-header p {
+        color: var(--muted);
+        margin-top: 6px;
+    }
+
+    .primary-btn {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 12px 18px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .primary-btn:hover {
+        background: var(--primary-dark);
+    }
+
+    /* =========================
+       STATISTICS
+    ========================== */
+
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        margin-bottom: 25px;
+    }
+
+    .stat-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .stat-title {
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .stat-number {
+        font-size: 23px;
+        font-weight: bold;
+        margin-top: 7px;
+    }
+
+    .stat-icon {
+        width: 46px;
+        height: 46px;
+        background: #eff6ff;
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+    }
+
+    /* =========================
+       TOOLBAR
+    ========================== */
+
+    .toolbar {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 17px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .filters {
+        display: flex;
+        gap: 10px;
+    }
+
+    .select {
+        padding: 10px 13px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: white;
+        outline: none;
+    }
+
+    /* =========================
+       TABLE
+    ========================== */
+
+    .table-container {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 1150px;
+    }
+
+    th,
+    td {
+        padding: 15px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+        font-size: 13px;
+    }
+
+    th {
+        color: var(--muted);
+        font-size: 11px;
+        text-transform: uppercase;
+        background: #f8fafc;
+    }
+
+    .room-number {
+        font-weight: bold;
+        color: var(--primary);
+    }
+
+    .staff-name {
+        font-weight: bold;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: bold;
+    }
+
+    .clean {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .dirty {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .cleaning {
+        background: #fef3c7;
+        color: #b45309;
+    }
+
+    .inspected {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .maintenance {
+        background: #f3e8ff;
+        color: #7e22ce;
+    }
+
+    .low {
+        color: var(--danger);
+        font-weight: bold;
+    }
+
+    .normal {
+        color: var(--success);
+        font-weight: bold;
+    }
+
+    .actions {
+        display: flex;
+        gap: 6px;
+    }
+
+    .action-btn {
+        border: 1px solid var(--border);
+        background: white;
+        padding: 7px 9px;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .view-btn {
+        color: var(--primary);
+    }
+
+    .edit-btn {
+        color: var(--purple);
+    }
+
+    .delete-btn {
+        color: var(--danger);
+    }
+
+    /* =========================
+       MODAL
+    ========================== */
+
+    .modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.65);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        z-index: 2000;
+    }
+
+    .modal.show {
+        display: flex;
+    }
+
+    .modal-box {
+        width: 700px;
+        max-width: 100%;
+        max-height: 92vh;
+        overflow-y: auto;
+        background: white;
+        border-radius: 14px;
+        padding: 25px;
+    }
+
+    .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 22px;
+    }
+
+    .modal-header h2 {
+        font-size: 21px;
+    }
+
+    .close {
+        border: none;
+        background: none;
+        font-size: 27px;
+        cursor: pointer;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 13px;
+        font-weight: bold;
+        margin-bottom: 6px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 11px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        outline: none;
+    }
+
+    .form-group textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        border-color: var(--primary);
+    }
+
+    .form-group.full {
+        grid-column: 1 / -1;
+    }
+
+    .modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .cancel-btn {
+        border: 1px solid var(--border);
+        background: white;
+        padding: 11px 17px;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    /* =========================
+       DETAIL BOX
+    ========================== */
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .detail-box {
+        background: #f8fafc;
+        padding: 14px;
+        border-radius: 8px;
+    }
+
+    .detail-box small {
+        display: block;
+        color: var(--muted);
+        margin-bottom: 6px;
+    }
+
+    /* =========================
+       DARK MODE
+    ========================== */
+
+    body.dark {
+        --background: #0b1120;
+        --card: #111827;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --border: #1f2937;
+    }
+
+    body.dark .navbar,
+    body.dark .search,
+    body.dark .toolbar,
+    body.dark .select,
+    body.dark .modal-box,
+    body.dark .action-btn,
+    body.dark .cancel-btn {
+        background: #111827;
+        color: white;
+    }
+
+    body.dark .search input {
+        color: white;
+    }
+
+    body.dark th {
+        background: #0f172a;
+    }
+
+    body.dark .form-group input,
+    body.dark .form-group select,
+    body.dark .form-group textarea {
+        background: #0f172a;
+        color: white;
+    }
+
+    body.dark .detail-box {
+        background: #0f172a;
+    }
+
+    /* =========================
+       RESPONSIVE
+    ========================== */
+
+    @media (max-width: 1100px) {
+        .stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 800px) {
+        .sidebar {
+            left: -250px;
+        }
+
+        .sidebar.show {
+            left: 0;
+        }
+
+        .main {
+            margin-left: 0;
+        }
+
+        .menu-btn {
+            display: block;
+        }
+
+        .profile-info {
+            display: none;
+        }
+    }
+
+    @media (max-width: 650px) {
+        .content {
+            padding: 18px;
+        }
+
+        .navbar {
+            padding: 0 18px;
+        }
+
+        .search {
+            display: none;
+        }
+
+        .stats {
+            grid-template-columns: 1fr;
+        }
+
+        .toolbar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .filters {
+            flex-direction: column;
+        }
+
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .form-group.full {
+            grid-column: auto;
+        }
+
+        .details-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+```
+
+</head>
+
+<body>
+
+```
+<!-- =========================
+     SIDEBAR
+========================== -->
+
+<aside class="sidebar" id="sidebar">
+
+    <div class="logo">
+        <div class="logo-icon">🏨</div>
+        <h2>Hotel<span>Pro</span></h2>
+    </div>
+
+    <div class="menu-title">Main Menu</div>
+
+    <nav class="menu">
+
+        <a href="dashboard.html">
+            📊 Dashboard
+        </a>
+
+        <a href="rooms.html">
+            🛏️ Rooms
+        </a>
+
+        <a href="customers.html">
+            👥 Guests
+        </a>
+
+        <a href="bookings.html">
+            📅 Bookings
+        </a>
+
+        <a href="payments.html">
+            💳 Payments
+        </a>
+
+    </nav>
+
+    <div class="menu-title">Management</div>
+
+    <nav class="menu">
+
+        <a href="housekeeping.html" class="active">
+            🧹 Housekeeping
+        </a>
+
+        <a href="#">
+            👨‍💼 Staff
+        </a>
+
+        <a href="#">
+            📦 Inventory
+        </a>
+
+        <a href="#">
+            📈 Reports
+        </a>
+
+        <a href="#">
+            ⚙️ Settings
+        </a>
+
+    </nav>
+
+    <div class="logout">
+
+        <nav class="menu">
+
+            <a href="#">
+                🚪 Logout
+            </a>
+
+        </nav>
+
+    </div>
+
+</aside>
+
+
+<!-- =========================
+     MAIN
+========================== -->
+
+<main class="main">
+
+    <header class="navbar">
+
+        <div class="left-nav">
+
+            <button
+                class="menu-btn"
+                onclick="toggleSidebar()">
+                ☰
+            </button>
+
+            <div class="search">
+
+                🔎
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search room or staff..."
+                    onkeyup="searchTasks()">
+
+            </div>
+
+        </div>
+
+
+        <div class="right-nav">
+
+            <div
+                class="notification"
+                onclick="showNotifications()">
+
+                🔔
+                <span>4</span>
+
+            </div>
+
+            <button
+                class="dark-btn"
+                onclick="toggleDarkMode()">
+                🌙
+            </button>
+
+            <div class="profile">
+
+                <div class="avatar">
+                    AD
+                </div>
+
+                <div class="profile-info">
+
+                    <strong>Admin</strong>
+
+                    <br>
+
+                    <small style="color:#7b8498;">
+                        Administrator
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- =========================
+         CONTENT
+    ========================== -->
+
+    <section class="content">
+
+        <div class="page-header">
+
+            <div>
+
+                <h1>
+                    Housekeeping Management
+                </h1>
+
+                <p>
+                    Manage room cleaning, inspections and maintenance requests.
+                </p>
+
+            </div>
+
+
+            <button
+                class="primary-btn"
+                onclick="openAddTask()">
+
+                ＋ Assign Cleaning Task
+
+            </button>
+
+        </div>
+
+
+        <!-- =========================
+             STATISTICS
+        ========================== -->
+
+        <div class="stats">
+
+            <div class="stat-card">
+
+                <div>
+
+                    <div class="stat-title">
+                        Clean Rooms
+                    </div>
+
+                    <div
+                        class="stat-number"
+                        id="cleanRooms">
+                        0
+                    </div>
+
+                </div>
+
+                <div class="stat-icon">
+                    ✨
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div>
+
+                    <div class="stat-title">
+                        Dirty Rooms
+                    </div>
+
+                    <div
+                        class="stat-number"
+                        id="dirtyRooms">
+                        0
+                    </div>
+
+                </div>
+
+                <div class="stat-icon">
+                    🧹
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div>
+
+                    <div class="stat-title">
+                        In Cleaning
+                    </div>
+
+                    <div
+                        class="stat-number"
+                        id="cleaningRooms">
+                        0
+                    </div>
+
+                </div>
+
+                <div class="stat-icon">
+                    🧽
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div>
+
+                    <div class="stat-title">
+                        Maintenance
+                    </div>
+
+                    <div
+                        class="stat-number"
+                        id="maintenanceRooms">
+                        0
+                    </div>
+
+                </div>
+
+                <div class="stat-icon">
+                    🔧
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =========================
+             TOOLBAR
+        ========================== -->
+
+        <div class="toolbar">
+
+            <strong>
+                Housekeeping Tasks
+            </strong>
+
+
+            <div class="filters">
+
+                <select
+                    class="select"
+                    id="statusFilter"
+                    onchange="filterTasks()">
+
+                    <option value="all">
+                        All Status
+                    </option>
+
+                    <option value="Dirty">
+                        Dirty
+                    </option>
+
+                    <option value="Cleaning">
+                        Cleaning
+                    </option>
+
+                    <option value="Clean">
+                        Clean
+                    </option>
+
+                    <option value="Inspected">
+                        Inspected
+                    </option>
+
+                    <option value="Maintenance">
+                        Maintenance
+                    </option>
+
+                </select>
+
+
+                <select
+                    class="select"
+                    id="priorityFilter"
+                    onchange="filterTasks()">
+
+                    <option value="all">
+                        All Priority
+                    </option>
+
+                    <option value="High">
+                        High
+                    </option>
+
+                    <option value="Normal">
+                        Normal
+                    </option>
+
+                    <option value="Low">
+                        Low
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <!-- =========================
+             TABLE
+        ========================== -->
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Task ID
+                        </th>
+
+                        <th>
+                            Room
+                        </th>
+
+                        <th>
+                            Room Type
+                        </th>
+
+                        <th>
+                            Assigned Staff
+                        </th>
+
+                        <th>
+                            Priority
+                        </th>
+
+                        <th>
+                            Started
+                        </th>
+
+                        <th>
+                            Completed
+                        </th>
+
+                        <th>
+                            Status
+                        </th>
+
+                        <th>
+                            Actions
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="taskTable"></tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- =========================
+     ADD / EDIT MODAL
+========================== -->
+
+<div
+    class="modal"
+    id="taskModal">
+
+    <div class="modal-box">
+
+        <div class="modal-header">
+
+            <h2 id="modalTitle">
+                Assign Cleaning Task
+            </h2>
+
+            <button
+                class="close"
+                onclick="closeTaskModal()">
+                ×
+            </button>
+
+        </div>
+
+
+        <form
+            id="taskForm"
+            onsubmit="saveTask(event)">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label>
+                        Room Number
+                    </label>
+
+                    <select
+                        id="room"
+                        required>
+
+                        <option value="">
+                            Select Room
+                        </option>
+
+                        <option>
+                            101
+                        </option>
+
+                        <option>
+                            102
+                        </option>
+
+                        <option>
+                            103
+                        </option>
+
+                        <option>
+                            104
+                        </option>
+
+                        <option>
+                            201
+                        </option>
+
+                        <option>
+                            202
+                        </option>
+
+                        <option>
+                            203
+                        </option>
+
+                        <option>
+                            204
+                        </option>
+
+                        <option>
+                            301
+                        </option>
+
+                        <option>
+                            302
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Room Type
+                    </label>
+
+                    <select
+                        id="roomType"
+                        required>
+
+                        <option value="">
+                            Select Type
+                        </option>
+
+                        <option>
+                            Single
+                        </option>
+
+                        <option>
+                            Double
+                        </option>
+
+                        <option>
+                            Twin
+                        </option>
+
+                        <option>
+                            Deluxe
+                        </option>
+
+                        <option>
+                            Suite
+                        </option>
+
+                        <option>
+                            Presidential Suite
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Assigned Staff
+                    </label>
+
+                    <select
+                        id="staff"
+                        required>
+
+                        <option value="">
+                            Select Staff
+                        </option>
+
+                        <option>
+                            Alice Uwase
+                        </option>
+
+                        <option>
+                            Marie Claire
+                        </option>
+
+                        <option>
+                            Grace Mukamana
+                        </option>
+
+                        <option>
+                            Jeanette Uwamahoro
+                        </option>
+
+                        <option>
+                            Diane Ingabire
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Priority
+                    </label>
+
+                    <select
+                        id="priority"
+                        required>
+
+                        <option>
+                            Normal
+                        </option>
+
+                        <option>
+                            High
+                        </option>
+
+                        <option>
+                            Low
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Status
+                    </label>
+
+                    <select
+                        id="status"
+                        required>
+
+                        <option>
+                            Dirty
+                        </option>
+
+                        <option>
+                            Cleaning
+                        </option>
+
+                        <option>
+                            Clean
+                        </option>
+
+                        <option>
+                            Inspected
+                        </option>
+
+                        <option>
+                            Maintenance
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Cleaning Date
+                    </label>
+
+                    <input
+                        type="date"
+                        id="cleaningDate"
+                        required>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Start Time
+                    </label>
+
+                    <input
+                        type="time"
+                        id="startTime">
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Completion Time
+                    </label>
+
+                    <input
+                        type="time"
+                        id="completionTime">
+
+                </div>
+
+
+                <div class="form-group full">
+
+                    <label>
+                        Notes
+                    </label>
+
+                    <textarea
+                        id="notes"
+                        placeholder="Cleaning instructions, damaged items, special requirements...">
+                    </textarea>
+
+                </div>
+
+            </div>
+
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="cancel-btn"
+                    onclick="closeTaskModal()">
+
+                    Cancel
+
+                </button>
+
+
+                <button
+                    type="submit"
+                    class="primary-btn">
+
+                    Save Task
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     VIEW MODAL
+========================== -->
+
+<div
+    class="modal"
+    id="viewModal">
+
+    <div class="modal-box">
+
+        <div class="modal-header">
+
+            <h2>
+                Housekeeping Details
+            </h2>
+
+            <button
+                class="close"
+                onclick="closeViewModal()">
+
+                ×
+
+            </button>
+
+        </div>
+
+
+        <div id="taskDetails"></div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    /* =========================
+       HOUSEKEEPING DATA
+    ========================== */
+
+    let tasks = [
+
+        {
+            id: "HK-1001",
+            room: "101",
+            roomType: "Single",
+            staff: "Alice Uwase",
+            priority: "Normal",
+            start: "08:15",
+            completed: "08:42",
+            status: "Clean",
+            date: "2026-08-08",
+            notes: "Standard cleaning completed."
+        },
+
+        {
+            id: "HK-1002",
+            room: "102",
+            roomType: "Double",
+            staff: "Marie Claire",
+            priority: "High",
+            start: "09:00",
+            completed: "",
+            status: "Cleaning",
+            date: "2026-08-08",
+            notes: "Guest checkout. Room needs urgent preparation."
+        },
+
+        {
+            id: "HK-1003",
+            room: "103",
+            roomType: "Twin",
+            staff: "Grace Mukamana",
+            priority: "Normal",
+            start: "",
+            completed: "",
+            status: "Dirty",
+            date: "2026-08-08",
+            notes: "Waiting for housekeeping."
+        },
+
+        {
+            id: "HK-1004",
+            room: "104",
+            roomType: "Deluxe",
+            staff: "Jeanette Uwamahoro",
+            priority: "Low",
+            start: "10:20",
+            completed: "10:50",
+            status: "Inspected",
+            date: "2026-08-08",
+            notes: "Inspected by supervisor."
+        },
+
+        {
+            id: "HK-1005",
+            room: "201",
+            roomType: "Suite",
+            staff: "Diane Ingabire",
+            priority: "High",
+            start: "",
+            completed: "",
+            status: "Maintenance",
+            date: "2026-08-08",
+            notes: "Bathroom water leakage reported."
+        },
+
+        {
+            id: "HK-1006",
+            room: "202",
+            roomType: "Double",
+            staff: "Alice Uwase",
+            priority: "Normal",
+            start: "11:10",
+            completed: "11:40",
+            status: "Clean",
+            date: "2026-08-08",
+            notes: "Deep cleaning completed."
+        },
+
+        {
+            id: "HK-1007",
+            room: "203",
+            roomType: "Deluxe",
+            staff: "Marie Claire",
+            priority: "Normal",
+            start: "12:00",
+            completed: "",
+            status: "Cleaning",
+            date: "2026-08-08",
+            notes: "Cleaning in progress."
+        },
+
+        {
+            id: "HK-1008",
+            room: "301",
+            roomType: "Presidential Suite",
+            staff: "Grace Mukamana",
+            priority: "High",
+            start: "",
+            completed: "",
+            status: "Dirty",
+            date: "2026-08-08",
+            notes: "VIP room. Prepare carefully."
+        }
+
+    ];
+
+
+    let editingTaskId = null;
+
+
+    /* =========================
+       DISPLAY TASKS
+    ========================== */
+
+    function displayTasks(data = tasks) {
+
+        const table =
+            document.getElementById("taskTable");
+
+        table.innerHTML = "";
+
+
+        if (data.length === 0) {
+
+            table.innerHTML = `
+
+                <tr>
+
+                    <td
+                        colspan="9"
+                        style="
+                            text-align:center;
+                            padding:40px;
+                            color:#7b8498;
+                        ">
+
+                        <h3>
+                            No housekeeping tasks found
+                        </h3>
+
+                        <p style="margin-top:8px;">
+                            Try another search or filter.
+                        </p>
+
+                    </td>
+
+                </tr>
+
+            `;
+
+            return;
+        }
+
+
+        data.forEach(task => {
+
+            const statusClass =
+                task.status.toLowerCase();
+
+
+            const priorityClass =
+                task.priority.toLowerCase();
+
+
+            table.innerHTML += `
+
+                <tr>
+
+                    <td>
+                        <strong style="color:#2563eb;">
+                            ${task.id}
+                        </strong>
+                    </td>
+
+                    <td class="room-number">
+                        Room ${task.room}
+                    </td>
+
+                    <td>
+                        ${task.roomType}
+                    </td>
+
+                    <td class="staff-name">
+                        ${task.staff}
+                    </td>
+
+                    <td>
+
+                        <span class="${priorityClass}">
+                            ${task.priority}
+                        </span>
+
+                    </td>
+
+                    <td>
+                        ${task.start || "-"}
+                    </td>
+
+                    <td>
+                        ${task.completed || "-"}
+                    </td>
+
+                    <td>
+
+                        <span
+                            class="status ${statusClass}">
+
+                            ${task.status}
+
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <div class="actions">
+
+                            <button
+                                class="action-btn view-btn"
+                                onclick="viewTask('${task.id}')"
+                                title="View">
+
+                                👁️
+
+                            </button>
+
+
+                            <button
+                                class="action-btn edit-btn"
+                                onclick="editTask('${task.id}')"
+                                title="Edit">
+
+                                ✏️
+
+                            </button>
+
+
+                            <button
+                                class="action-btn delete-btn"
+                                onclick="deleteTask('${task.id}')"
+                                title="Delete">
+
+                                🗑️
+
+                            </button>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            `;
+
+        });
+
+    }
+
+
+    /* =========================
+       UPDATE STATISTICS
+    ========================== */
+
+    function updateStatistics() {
+
+        const clean =
+            tasks.filter(
+                task =>
+                    task.status === "Clean" ||
+                    task.status === "Inspected"
+            ).length;
+
+
+        const dirty =
+            tasks.filter(
+                task =>
+                    task.status === "Dirty"
+            ).length;
+
+
+        const cleaning =
+            tasks.filter(
+                task =>
+                    task.status === "Cleaning"
+            ).length;
+
+
+        const maintenance =
+            tasks.filter(
+                task =>
+                    task.status === "Maintenance"
+            ).length;
+
+
+        document.getElementById("cleanRooms")
+            .innerText = clean;
+
+
+        document.getElementById("dirtyRooms")
+            .innerText = dirty;
+
+
+        document.getElementById("cleaningRooms")
+            .innerText = cleaning;
+
+
+        document.getElementById("maintenanceRooms")
+            .innerText = maintenance;
+
+    }
+
+
+    /* =========================
+       OPEN ADD TASK
+    ========================== */
+
+    function openAddTask() {
+
+        editingTaskId = null;
+
+
+        document.getElementById("modalTitle")
+            .innerText =
+            "Assign Cleaning Task";
+
+
+        document.getElementById("taskForm")
+            .reset();
+
+
+        document.getElementById("cleaningDate")
+            .value =
+            new Date()
+                .toISOString()
+                .split("T")[0];
+
+
+        document.getElementById("taskModal")
+            .classList.add("show");
+
+    }
+
+
+    /* =========================
+       CLOSE TASK MODAL
+    ========================== */
+
+    function closeTaskModal() {
+
+        document.getElementById("taskModal")
+            .classList.remove("show");
+
+    }
+
+
+    /* =========================
+       SAVE TASK
+    ========================== */
+
+    function saveTask(event) {
+
+        event.preventDefault();
+
+
+        const task = {
+
+            id:
+                editingTaskId ||
+                generateTaskID(),
+
+            room:
+                document.getElementById("room")
+                    .value,
+
+            roomType:
+                document.getElementById("roomType")
+                    .value,
+
+            staff:
+                document.getElementById("staff")
+                    .value,
+
+            priority:
+                document.getElementById("priority")
+                    .value,
+
+            start:
+                document.getElementById("startTime")
+                    .value,
+
+            completed:
+                document.getElementById("completionTime")
+                    .value,
+
+            status:
+                document.getElementById("status")
+                    .value,
+
+            date:
+                document.getElementById("cleaningDate")
+                    .value,
+
+            notes:
+                document.getElementById("notes")
+                    .value.trim()
+
+        };
+
+
+        if (editingTaskId) {
+
+            const index =
+                tasks.findIndex(
+                    item =>
+                        item.id === editingTaskId
+                );
+
+
+            tasks[index] = task;
+
+
+            alert(
+                "Housekeeping task updated successfully!"
+            );
+
+        } else {
+
+            tasks.push(task);
+
+
+            alert(
+                "Housekeeping task assigned successfully!"
+            );
+
+        }
+
+
+        displayTasks();
+
+        updateStatistics();
+
+        closeTaskModal();
+
+    }
+
+
+    /* =========================
+       GENERATE TASK ID
+    ========================== */
+
+    function generateTaskID() {
+
+        return "HK-" +
+            (1001 + tasks.length);
+
+    }
+
+
+    /* =========================
+       EDIT TASK
+    ========================== */
+
+    function editTask(id) {
+
+        const task =
+            tasks.find(
+                item =>
+                    item.id === id
+            );
+
+
+        if (!task) return;
+
+
+        editingTaskId = id;
+
+
+        document.getElementById("modalTitle")
+            .innerText =
+            "Edit Housekeeping Task";
+
+
+        document.getElementById("room")
+            .value = task.room;
+
+
+        document.getElementById("roomType")
+            .value = task.roomType;
+
+
+        document.getElementById("staff")
+            .value = task.staff;
+
+
+        document.getElementById("priority")
+            .value = task.priority;
+
+
+        document.getElementById("status")
+            .value = task.status;
+
+
+        document.getElementById("cleaningDate")
+            .value = task.date;
+
+
+        document.getElementById("startTime")
+            .value = task.start;
+
+
+        document.getElementById("completionTime")
+            .value = task.completed;
+
+
+        document.getElementById("notes")
+            .value = task.notes;
+
+
+        document.getElementById("taskModal")
+            .classList.add("show");
+
+    }
+
+
+    /* =========================
+       DELETE TASK
+    ========================== */
+
+    function deleteTask(id) {
+
+        const task =
+            tasks.find(
+                item =>
+                    item.id === id
+            );
+
+
+        if (!task) return;
+
+
+        const confirmed =
+            confirm(
+                `Delete housekeeping task ${task.id}?`
+            );
+
+
+        if (!confirmed) return;
+
+
+        tasks =
+            tasks.filter(
+                item =>
+                    item.id !== id
+            );
+
+
+        displayTasks();
+
+        updateStatistics();
+
+    }
+
+
+    /* =========================
+       VIEW TASK
+    ========================== */
+
+    function viewTask(id) {
+
+        const task =
+            tasks.find(
+                item =>
+                    item.id === id
+            );
+
+
+        if (!task) return;
+
+
+        document.getElementById("taskDetails")
+            .innerHTML = `
+
+                <div style="
+                    text-align:center;
+                    margin-bottom:25px;
+                ">
+
+                    <div style="
+                        font-size:25px;
+                        font-weight:bold;
+                        color:#2563eb;
+                    ">
+
+                        ${task.id}
+
+                    </div>
+
+                    <p style="
+                        color:#7b8498;
+                        margin-top:6px;
+                    ">
+
+                        Room ${task.room}
+                        • ${task.roomType}
+
+                    </p>
+
+                </div>
+
+
+                <div class="details-grid">
+
+                    ${detailBox(
+                        "Room",
+                        "Room " + task.room
+                    )}
+
+                    ${detailBox(
+                        "Room Type",
+                        task.roomType
+                    )}
+
+                    ${detailBox(
+                        "Assigned Staff",
+                        task.staff
+                    )}
+
+                    ${detailBox(
+                        "Priority",
+                        task.priority
+                    )}
+
+                    ${detailBox(
+                        "Date",
+                        task.date
+                    )}
+
+                    ${detailBox(
+                        "Start Time",
+                        task.start || "Not started"
+                    )}
+
+                    ${detailBox(
+                        "Completion Time",
+                        task.completed || "Not completed"
+                    )}
+
+                    ${detailBox(
+                        "Status",
+                        task.status
+                    )}
+
+                </div>
+
+
+                <div style="
+                    margin-top:15px;
+                    padding:16px;
+                    background:#f8fafc;
+                    border-radius:9px;
+                ">
+
+                    <small style="
+                        display:block;
+                        color:#7b8498;
+                        margin-bottom:7px;
+                    ">
+                        Notes
+                    </small>
+
+                    <p>
+                        ${task.notes || "No notes available."}
+                    </p>
+
+                </div>
+
+            `;
+
+
+        document.getElementById("viewModal")
+            .classList.add("show");
+
+    }
+
+
+    /* =========================
+       DETAIL BOX
+    ========================== */
+
+    function detailBox(label, value) {
+
+        return `
+
+            <div class="detail-box">
+
+                <small>
+                    ${label}
+                </small>
+
+                <strong>
+                    ${value}
+                </strong>
+
+            </div>
+
+        `;
+
+    }
+
+
+    /* =========================
+       CLOSE VIEW
+    ========================== */
+
+    function closeViewModal() {
+
+        document.getElementById("viewModal")
+            .classList.remove("show");
+
+    }
+
+
+    /* =========================
+       SEARCH
+    ========================== */
+
+    function searchTasks() {
+
+        const query =
+            document.getElementById("searchInput")
+                .value
+                .toLowerCase();
+
+
+        const results =
+            tasks.filter(task =>
+
+                task.id
+                    .toLowerCase()
+                    .includes(query)
+
+                ||
+
+                task.room
+                    .toLowerCase()
+                    .includes(query)
+
+                ||
+
+                task.staff
+                    .toLowerCase()
+                    .includes(query)
+
+                ||
+
+                task.roomType
+                    .toLowerCase()
+                    .includes(query)
+
+            );
+
+
+        displayTasks(results);
+
+    }
+
+
+    /* =========================
+       FILTER
+    ========================== */
+
+    function filterTasks() {
+
+        const status =
+            document.getElementById("statusFilter")
+                .value;
+
+
+        const priority =
+            document.getElementById("priorityFilter")
+                .value;
+
+
+        const results =
+            tasks.filter(task => {
+
+                const statusMatch =
+                    status === "all" ||
+                    task.status === status;
+
+
+                const priorityMatch =
+                    priority === "all" ||
+                    task.priority === priority;
+
+
+                return statusMatch &&
+                    priorityMatch;
+
+            });
+
+
+        displayTasks(results);
+
+    }
+
+
+    /* =========================
+       SIDEBAR
+    ========================== */
+
+    function toggleSidebar() {
+
+        document
+            .getElementById("sidebar")
+            .classList
+            .toggle("show");
+
+    }
+
+
+    /* =========================
+       DARK MODE
+    ========================== */
+
+    function toggleDarkMode() {
+
+        document.body
+            .classList
+            .toggle("dark");
+
+    }
+
+
+    /* =========================
+       NOTIFICATIONS
+    ========================== */
+
+    function showNotifications() {
+
+        alert(
+            "Housekeeping Notifications\n\n" +
+            "• 2 rooms are waiting for cleaning\n" +
+            "• 1 room requires maintenance\n" +
+            "• 1 VIP room requires priority cleaning\n" +
+            "• 2 cleaning tasks are currently in progress"
+        );
+
+    }
+
+
+    /* =========================
+       INITIALIZE
+    ========================== */
+
+    displayTasks();
+
+    updateStatistics();
+
+    document.getElementById("cleaningDate")
+        .value =
+        new Date()
+            .toISOString()
+            .split("T")[0];
+
+</script>
+```
+
+</body>
+</html>

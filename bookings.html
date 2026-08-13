@@ -1,0 +1,1665 @@
+<script src="./common.js"></script>
+
+<script>
+
+/* =====================================================
+   BOOKING MANAGEMENT
+   Connected to Node.js + Express + MySQL
+===================================================== */
+
+let bookings = [];
+
+let guests = [];
+
+let rooms = [];
+
+let editingBookingId = null;
+
+
+/* =====================================================
+   STATUS HELPERS
+===================================================== */
+
+function normalizeStatus(status) {
+
+    if (!status) {
+        return "";
+    }
+
+    return String(status)
+        .toLowerCase()
+        .replace(/-/g, "_")
+        .replace(/\s+/g, "_");
+}
+
+
+function displayStatus(status) {
+
+    const normalized =
+        normalizeStatus(status);
+
+    const statusMap = {
+
+        pending: "Pending",
+
+        confirmed: "Confirmed",
+
+        checked_in: "Checked-in",
+
+        checked_out: "Completed",
+
+        cancelled: "Cancelled"
+
+    };
+
+    return statusMap[normalized]
+        || status
+        || "Unknown";
+}
+
+
+function statusClass(status) {
+
+    const normalized =
+        normalizeStatus(status);
+
+    const classMap = {
+
+        pending: "pending",
+
+        confirmed: "confirmed",
+
+        checked_in: "checked",
+
+        checked_out: "completed",
+
+        cancelled: "cancelled"
+
+    };
+
+    return classMap[normalized]
+        || "";
+}
+
+
+/* =====================================================
+   API RESPONSE HELPER
+===================================================== */
+
+function extractArray(result) {
+
+    if (!result) {
+        return [];
+    }
+
+    if (Array.isArray(result.data)) {
+        return result.data;
+    }
+
+    if (
+        result.data &&
+        Array.isArray(result.data.items)
+    ) {
+        return result.data.items;
+    }
+
+    if (Array.isArray(result.items)) {
+        return result.items;
+    }
+
+    return [];
+}
+
+
+/* =====================================================
+   LOAD BOOKINGS
+===================================================== */
+
+async function loadBookings() {
+
+    try {
+
+        const result =
+            await apiFetch("/bookings");
+
+        bookings =
+            extractArray(result).map(
+                normalizeBooking
+            );
+
+        displayBookings();
+
+        updateStatistics();
+
+    } catch (error) {
+
+        console.error(
+            "Load bookings error:",
+            error
+        );
+
+        alert(
+            "Failed to load bookings from the server."
+        );
+    }
+}
+
+
+/* =====================================================
+   NORMALIZE BOOKING
+===================================================== */
+
+function normalizeBooking(booking) {
+
+    const guestName =
+        booking.guest_name
+        ||
+        [
+            booking.guest_first_name,
+            booking.guest_last_name
+        ]
+            .filter(Boolean)
+            .join(" ")
+        ||
+        "Unknown Guest";
+
+
+    return {
+
+        id: booking.id,
+
+        guestId:
+            booking.guest_id,
+
+        guest:
+            guestName,
+
+        roomId:
+            booking.room_id,
+
+        room:
+            booking.room_number
+            ||
+            booking.room?.room_number
+            ||
+            "",
+
+        roomType:
+            booking.room_type
+            ||
+            "",
+
+        roomPrice:
+            Number(
+                booking.room_price || 0
+            ),
+
+        checkIn:
+            formatDateForInput(
+                booking.check_in
+            ),
+
+        checkOut:
+            formatDateForInput(
+                booking.check_out
+            ),
+
+        nights:
+            Number(
+                booking.nights || 0
+            ),
+
+        price:
+            Number(
+                booking.total_amount || 0
+            ),
+
+        adults:
+            Number(
+                booking.adults || 1
+            ),
+
+        children:
+            Number(
+                booking.children || 0
+            ),
+
+        status:
+            normalizeStatus(
+                booking.status
+            ),
+
+        requests:
+            booking.requests || ""
+
+    };
+}
+
+
+/* =====================================================
+   LOAD GUESTS
+===================================================== */
+
+async function loadGuests() {
+
+    try {
+
+        const result =
+            await apiFetch("/customers");
+
+        guests =
+            extractArray(result);
+
+        populateGuestSelect();
+
+    } catch (error) {
+
+        console.error(
+            "Load guests error:",
+            error
+        );
+    }
+}
+
+
+/* =====================================================
+   POPULATE GUESTS
+===================================================== */
+
+function populateGuestSelect() {
+
+    const select =
+        document.getElementById("guest");
+
+    if (!select) {
+        return;
+    }
+
+    select.innerHTML = `
+        <option value="">
+            Select Guest
+        </option>
+    `;
+
+
+    guests.forEach(guest => {
+
+        const firstName =
+            guest.first_name
+            ||
+            guest.firstName
+            ||
+            "";
+
+        const lastName =
+            guest.last_name
+            ||
+            guest.lastName
+            ||
+            "";
+
+        const fullName =
+            guest.name
+            ||
+            guest.full_name
+            ||
+            `${firstName} ${lastName}`.trim()
+            ||
+            `Guest #${guest.id}`;
+
+
+        const option =
+            document.createElement("option");
+
+        option.value =
+            guest.id;
+
+        option.textContent =
+            fullName;
+
+        select.appendChild(option);
+
+    });
+}
+
+
+/* =====================================================
+   LOAD ROOMS
+===================================================== */
+
+async function loadRooms() {
+
+    try {
+
+        const result =
+            await apiFetch("/rooms");
+
+        rooms =
+            extractArray(result);
+
+        populateRoomSelect();
+
+        populateRoomFilter();
+
+    } catch (error) {
+
+        console.error(
+            "Load rooms error:",
+            error
+        );
+
+        alert(
+            "Failed to load rooms from the server."
+        );
+    }
+}
+
+
+/* =====================================================
+   POPULATE ROOM SELECT
+===================================================== */
+
+function populateRoomSelect() {
+
+    const select =
+        document.getElementById("room");
+
+    if (!select) {
+        return;
+    }
+
+    select.innerHTML = `
+        <option value="">
+            Select Room
+        </option>
+    `;
+
+
+    rooms.forEach(room => {
+
+        const roomNumber =
+            room.room_number
+            ||
+            room.roomNumber
+            ||
+            room.number
+            ||
+            room.id;
+
+
+        const roomType =
+            room.room_type
+            ||
+            room.roomType
+            ||
+            "";
+
+
+        const price =
+            Number(
+                room.price
+                ||
+                room.room_price
+                ||
+                0
+            );
+
+
+        const option =
+            document.createElement("option");
+
+        option.value =
+            room.id;
+
+        option.dataset.price =
+            price;
+
+        option.dataset.roomNumber =
+            roomNumber;
+
+        option.textContent =
+            `${roomNumber} - ${roomType || "Room"} - ${formatMoney(price)}`;
+
+        select.appendChild(option);
+
+    });
+}
+
+
+/* =====================================================
+   POPULATE ROOM FILTER
+===================================================== */
+
+function populateRoomFilter() {
+
+    const select =
+        document.getElementById("roomFilter");
+
+    if (!select) {
+        return;
+    }
+
+    select.innerHTML = `
+        <option value="all">
+            All Rooms
+        </option>
+    `;
+
+
+    rooms.forEach(room => {
+
+        const roomNumber =
+            room.room_number
+            ||
+            room.roomNumber
+            ||
+            room.number
+            ||
+            room.id;
+
+
+        const option =
+            document.createElement("option");
+
+        option.value =
+            String(roomNumber);
+
+        option.textContent =
+            `Room ${roomNumber}`;
+
+        select.appendChild(option);
+
+    });
+}
+
+
+/* =====================================================
+   DISPLAY BOOKINGS
+===================================================== */
+
+function displayBookings(
+    data = bookings
+) {
+
+    const table =
+        document.getElementById(
+            "bookingTable"
+        );
+
+    table.innerHTML = "";
+
+
+    if (data.length === 0) {
+
+        table.innerHTML = `
+
+            <tr>
+
+                <td
+                    colspan="9"
+                    style="
+                        text-align:center;
+                        padding:40px;
+                        color:#7b8498;
+                    "
+                >
+
+                    <h3>
+                        No bookings found
+                    </h3>
+
+                    <p>
+                        Try another search or filter.
+                    </p>
+
+                </td>
+
+            </tr>
+
+        `;
+
+        return;
+    }
+
+
+    data.forEach(booking => {
+
+        const displayId =
+            `BK-${booking.id}`;
+
+
+        table.innerHTML += `
+
+            <tr>
+
+                <td class="booking-id">
+                    ${displayId}
+                </td>
+
+
+                <td>
+
+                    <div class="guest-name">
+                        ${escapeHtml(
+                            booking.guest
+                        )}
+                    </div>
+
+                </td>
+
+
+                <td>
+
+                    <div class="room-name">
+                        Room ${escapeHtml(
+                            booking.room
+                        )}
+                    </div>
+
+                </td>
+
+
+                <td class="date">
+                    ${booking.checkIn}
+                </td>
+
+
+                <td class="date">
+                    ${booking.checkOut}
+                </td>
+
+
+                <td>
+                    ${booking.nights}
+                </td>
+
+
+                <td>
+
+                    <strong>
+                        ${formatMoney(
+                            booking.price
+                        )}
+                    </strong>
+
+                </td>
+
+
+                <td>
+
+                    <span
+                        class="status ${statusClass(
+                            booking.status
+                        )}"
+                    >
+                        ${displayStatus(
+                            booking.status
+                        )}
+                    </span>
+
+                </td>
+
+
+                <td>
+
+                    <div class="actions">
+
+                        <button
+                            class="action-btn view-btn"
+                            onclick="viewBooking(${booking.id})"
+                            title="View"
+                        >
+                            👁️
+                        </button>
+
+
+                        <button
+                            class="action-btn edit-btn"
+                            onclick="editBooking(${booking.id})"
+                            title="Edit"
+                        >
+                            ✏️
+                        </button>
+
+
+                        <button
+                            class="action-btn delete-btn"
+                            onclick="deleteBooking(${booking.id})"
+                            title="Cancel"
+                        >
+                            🗑️
+                        </button>
+
+                    </div>
+
+                </td>
+
+            </tr>
+
+        `;
+
+    });
+}
+
+
+/* =====================================================
+   STATISTICS
+===================================================== */
+
+function updateStatistics() {
+
+    document.getElementById(
+        "totalBookings"
+    ).innerText =
+        bookings.length;
+
+
+    document.getElementById(
+        "confirmedBookings"
+    ).innerText =
+        bookings.filter(
+            booking =>
+                normalizeStatus(
+                    booking.status
+                ) === "confirmed"
+        ).length;
+
+
+    document.getElementById(
+        "checkedBookings"
+    ).innerText =
+        bookings.filter(
+            booking =>
+                normalizeStatus(
+                    booking.status
+                ) === "checked_in"
+        ).length;
+
+
+    document.getElementById(
+        "pendingBookings"
+    ).innerText =
+        bookings.filter(
+            booking =>
+                normalizeStatus(
+                    booking.status
+                ) === "pending"
+        ).length;
+}
+
+
+/* =====================================================
+   OPEN ADD BOOKING
+===================================================== */
+
+function openAddBooking() {
+
+    editingBookingId = null;
+
+
+    document.getElementById(
+        "modalTitle"
+    ).innerText =
+        "Create New Booking";
+
+
+    document.getElementById(
+        "bookingForm"
+    ).reset();
+
+
+    document.getElementById(
+        "nightDisplay"
+    ).innerText =
+        "0 Nights";
+
+
+    document.getElementById(
+        "totalPrice"
+    ).innerText =
+        "0 RWF";
+
+
+    document.getElementById(
+        "bookingModal"
+    ).classList.add("show");
+}
+
+
+/* =====================================================
+   CLOSE BOOKING MODAL
+===================================================== */
+
+function closeBookingModal() {
+
+    document.getElementById(
+        "bookingModal"
+    ).classList.remove("show");
+}
+
+
+/* =====================================================
+   CALCULATE PRICE
+===================================================== */
+
+function updateBookingPrice() {
+
+    const room =
+        document.getElementById(
+            "room"
+        );
+
+    const checkIn =
+        document.getElementById(
+            "checkIn"
+        ).value;
+
+    const checkOut =
+        document.getElementById(
+            "checkOut"
+        ).value;
+
+
+    if (
+        !room.value ||
+        !checkIn ||
+        !checkOut
+    ) {
+
+        document.getElementById(
+            "nightDisplay"
+        ).innerText =
+            "0 Nights";
+
+        document.getElementById(
+            "totalPrice"
+        ).innerText =
+            "0 RWF";
+
+        return;
+    }
+
+
+    const start =
+        new Date(
+            checkIn + "T00:00:00"
+        );
+
+    const end =
+        new Date(
+            checkOut + "T00:00:00"
+        );
+
+
+    const difference =
+        end.getTime() -
+        start.getTime();
+
+
+    const nights =
+        Math.ceil(
+            difference /
+            (1000 * 60 * 60 * 24)
+        );
+
+
+    if (nights <= 0) {
+
+        document.getElementById(
+            "nightDisplay"
+        ).innerText =
+            "Invalid dates";
+
+        document.getElementById(
+            "totalPrice"
+        ).innerText =
+            "0 RWF";
+
+        return;
+    }
+
+
+    const selected =
+        room.options[
+            room.selectedIndex
+        ];
+
+
+    const price =
+        Number(
+            selected.dataset.price || 0
+        );
+
+
+    const total =
+        nights * price;
+
+
+    document.getElementById(
+        "nightDisplay"
+    ).innerText =
+        `${nights} Night${
+            nights > 1 ? "s" : ""
+        }`;
+
+
+    document.getElementById(
+        "totalPrice"
+    ).innerText =
+        formatMoney(total);
+}
+
+
+/* =====================================================
+   SAVE BOOKING
+===================================================== */
+
+async function saveBooking(event) {
+
+    event.preventDefault();
+
+
+    const guestId =
+        document.getElementById(
+            "guest"
+        ).value;
+
+
+    const roomId =
+        document.getElementById(
+            "room"
+        ).value;
+
+
+    const checkIn =
+        document.getElementById(
+            "checkIn"
+        ).value;
+
+
+    const checkOut =
+        document.getElementById(
+            "checkOut"
+        ).value;
+
+
+    const status =
+        normalizeStatus(
+            document.getElementById(
+                "bookingStatus"
+            ).value
+        );
+
+
+    if (
+        !guestId ||
+        !roomId ||
+        !checkIn ||
+        !checkOut
+    ) {
+
+        alert(
+            "Please fill all required fields."
+        );
+
+        return;
+    }
+
+
+    const start =
+        new Date(
+            checkIn + "T00:00:00"
+        );
+
+    const end =
+        new Date(
+            checkOut + "T00:00:00"
+        );
+
+
+    const nights =
+        Math.ceil(
+            (
+                end.getTime() -
+                start.getTime()
+            ) /
+            (1000 * 60 * 60 * 24)
+        );
+
+
+    if (nights <= 0) {
+
+        alert(
+            "Check-out date must be after check-in date."
+        );
+
+        return;
+    }
+
+
+    const payload = {
+
+        guest_id:
+            Number(guestId),
+
+        room_id:
+            Number(roomId),
+
+        check_in:
+            checkIn,
+
+        check_out:
+            checkOut,
+
+        adults:
+            1,
+
+        children:
+            0,
+
+        status:
+            status
+
+    };
+
+
+    try {
+
+        let result;
+
+
+        if (editingBookingId) {
+
+            result =
+                await apiFetch(
+                    `/bookings/${editingBookingId}`,
+                    {
+                        method: "PUT",
+
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+
+                        body:
+                            JSON.stringify(
+                                payload
+                            )
+                    }
+                );
+
+
+            alert(
+                "Booking updated successfully!"
+            );
+
+        } else {
+
+            result =
+                await apiFetch(
+                    "/bookings",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+
+                        body:
+                            JSON.stringify(
+                                payload
+                            )
+                    }
+                );
+
+
+            alert(
+                "Booking created successfully!"
+            );
+        }
+
+
+        console.log(
+            "Booking API response:",
+            result
+        );
+
+
+        closeBookingModal();
+
+        await loadBookings();
+
+    } catch (error) {
+
+        console.error(
+            "Save booking error:",
+            error
+        );
+
+
+        alert(
+            error.message ||
+            "Failed to save booking."
+        );
+    }
+}
+
+
+/* =====================================================
+   EDIT BOOKING
+===================================================== */
+
+async function editBooking(id) {
+
+    const booking =
+        bookings.find(
+            b => Number(b.id) === Number(id)
+        );
+
+
+    if (!booking) {
+
+        alert(
+            "Booking not found."
+        );
+
+        return;
+    }
+
+
+    editingBookingId =
+        Number(id);
+
+
+    document.getElementById(
+        "modalTitle"
+    ).innerText =
+        "Edit Booking";
+
+
+    document.getElementById(
+        "guest"
+    ).value =
+        booking.guestId;
+
+
+    document.getElementById(
+        "room"
+    ).value =
+        booking.roomId;
+
+
+    document.getElementById(
+        "checkIn"
+    ).value =
+        booking.checkIn;
+
+
+    document.getElementById(
+        "checkOut"
+    ).value =
+        booking.checkOut;
+
+
+    document.getElementById(
+        "bookingStatus"
+    ).value =
+        booking.status;
+
+
+    updateBookingPrice();
+
+
+    document.getElementById(
+        "bookingModal"
+    ).classList.add("show");
+}
+
+
+/* =====================================================
+   DELETE / CANCEL BOOKING
+===================================================== */
+
+async function deleteBooking(id) {
+
+    const booking =
+        bookings.find(
+            b => Number(b.id) === Number(id)
+        );
+
+
+    if (!booking) {
+        return;
+    }
+
+
+    const confirmDelete =
+        confirm(
+            `Cancel booking BK-${booking.id}?`
+        );
+
+
+    if (!confirmDelete) {
+        return;
+    }
+
+
+    try {
+
+        await apiFetch(
+            `/bookings/${booking.id}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+
+        alert(
+            "Booking cancelled successfully!"
+        );
+
+
+        await loadBookings();
+
+    } catch (error) {
+
+        console.error(
+            "Cancel booking error:",
+            error
+        );
+
+
+        alert(
+            error.message ||
+            "Failed to cancel booking."
+        );
+    }
+}
+
+
+/* =====================================================
+   VIEW BOOKING
+===================================================== */
+
+function viewBooking(id) {
+
+    const booking =
+        bookings.find(
+            b => Number(b.id) === Number(id)
+        );
+
+
+    if (!booking) {
+        return;
+    }
+
+
+    document.getElementById(
+        "bookingDetails"
+    ).innerHTML = `
+
+        <div
+            style="
+                text-align:center;
+                margin-bottom:20px;
+            "
+        >
+
+            <div
+                style="
+                    font-size:25px;
+                    font-weight:bold;
+                    color:#2563eb;
+                "
+            >
+                BK-${booking.id}
+            </div>
+
+
+            <p
+                style="
+                    color:#7b8498;
+                    margin-top:5px;
+                "
+            >
+                ${displayStatus(
+                    booking.status
+                )}
+            </p>
+
+        </div>
+
+
+        <div class="detail-grid">
+
+            <div class="detail-item">
+
+                <small>
+                    Guest
+                </small>
+
+                <strong>
+                    ${escapeHtml(
+                        booking.guest
+                    )}
+                </strong>
+
+            </div>
+
+
+            <div class="detail-item">
+
+                <small>
+                    Room
+                </small>
+
+                <strong>
+                    Room ${
+                        escapeHtml(
+                            booking.room
+                        )
+                    }
+                </strong>
+
+            </div>
+
+
+            <div class="detail-item">
+
+                <small>
+                    Room Type
+                </small>
+
+                <strong>
+                    ${
+                        escapeHtml(
+                            booking.roomType ||
+                            "N/A"
+                        )
+                    }
+                </strong>
+
+            </div>
+
+
+            <div class="detail-item">
+
+                <small>
+                    Nightly Price
+                </small>
+
+                <strong>
+                    ${formatMoney(
+                        booking.roomPrice
+                    )}
+                </strong>
+
+            </div>
+
+
+            <div class="detail-item">
+
+                <small>
+                    Check-in
+                </small>
+
+                <strong>
+                    ${booking.checkIn}
+                </strong>
+
+            </div>
+
+
+            <div class="detail-item">
+
+                <small>
+                    Check-out
+                </small>
+
+                <strong>
+                    ${booking.checkOut}
+                </strong>
+
+            </div>
+
+
+            <div class="detail-item">
+
+                <small>
+                    Number of Nights
+                </small>
+
+                <strong>
+                    ${booking.nights}
+                </strong>
+
+            </div>
+
+
+            <div class="detail-item">
+
+                <small>
+                    Total Amount
+                </small>
+
+                <strong>
+                    ${formatMoney(
+                        booking.price
+                    )}
+                </strong>
+
+            </div>
+
+
+            <div
+                class="detail-item"
+                style="grid-column:1/-1;"
+            >
+
+                <small>
+                    Guests
+                </small>
+
+                <strong>
+                    Adults:
+                    ${booking.adults}
+                    &nbsp; | &nbsp;
+                    Children:
+                    ${booking.children}
+                </strong>
+
+            </div>
+
+        </div>
+
+    `;
+
+
+    document.getElementById(
+        "viewModal"
+    ).classList.add("show");
+}
+
+
+/* =====================================================
+   CLOSE VIEW MODAL
+===================================================== */
+
+function closeViewModal() {
+
+    document.getElementById(
+        "viewModal"
+    ).classList.remove("show");
+}
+
+
+/* =====================================================
+   SEARCH
+===================================================== */
+
+function searchBookings() {
+
+    const query =
+        document.getElementById(
+            "searchInput"
+        )
+        .value
+        .toLowerCase()
+        .trim();
+
+
+    if (!query) {
+
+        filterBookings();
+
+        return;
+    }
+
+
+    const results =
+        bookings.filter(
+            booking =>
+
+                String(
+                    booking.id
+                )
+                    .toLowerCase()
+                    .includes(query)
+
+                ||
+
+                booking.guest
+                    .toLowerCase()
+                    .includes(query)
+
+                ||
+
+                String(
+                    booking.room
+                )
+                    .toLowerCase()
+                    .includes(query)
+        );
+
+
+    displayBookings(results);
+}
+
+
+/* =====================================================
+   FILTER
+===================================================== */
+
+function filterBookings() {
+
+    const status =
+        normalizeStatus(
+            document.getElementById(
+                "statusFilter"
+            ).value
+        );
+
+
+    const room =
+        document.getElementById(
+            "roomFilter"
+        ).value;
+
+
+    const results =
+        bookings.filter(
+            booking => {
+
+                const statusMatch =
+                    status === "all" ||
+                    normalizeStatus(
+                        booking.status
+                    ) === status;
+
+
+                const roomMatch =
+                    room === "all" ||
+                    String(
+                        booking.room
+                    ) === String(room);
+
+
+                return (
+                    statusMatch &&
+                    roomMatch
+                );
+            }
+        );
+
+
+    displayBookings(results);
+}
+
+
+/* =====================================================
+   FORMAT MONEY
+===================================================== */
+
+function formatMoney(value) {
+
+    return new Intl.NumberFormat(
+        "en-RW"
+    ).format(
+        Number(value) || 0
+    ) + " RWF";
+}
+
+
+/* =====================================================
+   FORMAT DATE
+===================================================== */
+
+function formatDateForInput(value) {
+
+    if (!value) {
+        return "";
+    }
+
+
+    const stringValue =
+        String(value);
+
+
+    if (
+        /^\d{4}-\d{2}-\d{2}$/.test(
+            stringValue
+        )
+    ) {
+
+        return stringValue;
+    }
+
+
+    return stringValue
+        .substring(0, 10);
+}
+
+
+/* =====================================================
+   ESCAPE HTML
+===================================================== */
+
+function escapeHtml(value) {
+
+    return String(
+        value ?? ""
+    )
+        .replace(
+            /&/g,
+            "&amp;"
+        )
+        .replace(
+            /</g,
+            "&lt;"
+        )
+        .replace(
+            />/g,
+            "&gt;"
+        )
+        .replace(
+            /"/g,
+            "&quot;"
+        )
+        .replace(
+            /'/g,
+            "&#039;"
+        );
+}
+
+
+/* =====================================================
+   SIDEBAR
+===================================================== */
+
+function toggleSidebar() {
+
+    document
+        .getElementById(
+            "sidebar"
+        )
+        .classList
+        .toggle("show");
+}
+
+
+/* =====================================================
+   DARK MODE
+===================================================== */
+
+function toggleDarkMode() {
+
+    document.body
+        .classList
+        .toggle("dark");
+}
+
+
+/* =====================================================
+   NOTIFICATIONS
+===================================================== */
+
+function showNotifications() {
+
+    alert(
+        "Notifications\n\n" +
+        "• Booking management connected\n" +
+        "• Booking data loaded from database\n" +
+        "• Check room availability before booking"
+    );
+}
+
+
+/* =====================================================
+   INITIALIZE
+===================================================== */
+
+async function initBookings() {
+
+    try {
+
+        if (
+            typeof ensureAuth ===
+            "function"
+        ) {
+
+            if (!ensureAuth()) {
+                return;
+            }
+        }
+
+
+        await Promise.all([
+            loadGuests(),
+            loadRooms(),
+            loadBookings()
+        ]);
+
+
+        console.log(
+            "Booking page initialized successfully."
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Booking initialization error:",
+            error
+        );
+
+    }
+}
+
+
+/* =====================================================
+   START
+===================================================== */
+
+initBookings();
+
+</script>

@@ -1,0 +1,2758 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HotelPro - Payment Management</title>
+
+```
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, Helvetica, sans-serif;
+    }
+
+    :root {
+        --primary: #2563eb;
+        --primary-dark: #1d4ed8;
+        --background: #f5f7fb;
+        --card: #ffffff;
+        --text: #172033;
+        --muted: #7b8498;
+        --border: #e5e7eb;
+        --success: #16a34a;
+        --warning: #f59e0b;
+        --danger: #dc2626;
+        --purple: #7c3aed;
+    }
+
+    body {
+        background: var(--background);
+        color: var(--text);
+    }
+
+    /* =========================
+       SIDEBAR
+    ========================== */
+
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 250px;
+        height: 100vh;
+        background: #0f172a;
+        color: white;
+        padding: 20px 15px;
+        z-index: 1000;
+        transition: 0.3s;
+    }
+
+    .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 10px 30px;
+    }
+
+    .logo-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        background: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+    }
+
+    .logo h2 {
+        font-size: 20px;
+    }
+
+    .logo span {
+        color: #60a5fa;
+    }
+
+    .menu-title {
+        color: #64748b;
+        font-size: 11px;
+        margin: 18px 10px 8px;
+        text-transform: uppercase;
+        font-weight: bold;
+    }
+
+    .menu a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        margin: 4px 0;
+        color: #cbd5e1;
+        text-decoration: none;
+        border-radius: 9px;
+        font-size: 14px;
+    }
+
+    .menu a:hover,
+    .menu a.active {
+        background: #1e3a8a;
+        color: white;
+    }
+
+    .logout {
+        position: absolute;
+        bottom: 20px;
+        left: 15px;
+        right: 15px;
+    }
+
+    /* =========================
+       MAIN
+    ========================== */
+
+    .main {
+        margin-left: 250px;
+        min-height: 100vh;
+    }
+
+    /* =========================
+       NAVBAR
+    ========================== */
+
+    .navbar {
+        height: 72px;
+        background: white;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 30px;
+    }
+
+    .left-nav {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .menu-btn {
+        display: none;
+        border: none;
+        background: none;
+        font-size: 24px;
+        cursor: pointer;
+    }
+
+    .search {
+        width: 330px;
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 10px 14px;
+        display: flex;
+        gap: 8px;
+    }
+
+    .search input {
+        width: 100%;
+        border: none;
+        outline: none;
+        background: transparent;
+    }
+
+    .right-nav {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .notification {
+        position: relative;
+        font-size: 20px;
+        cursor: pointer;
+    }
+
+    .notification span {
+        position: absolute;
+        top: -7px;
+        right: -7px;
+        width: 16px;
+        height: 16px;
+        background: red;
+        color: white;
+        border-radius: 50%;
+        font-size: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .dark-btn {
+        border: none;
+        background: none;
+        font-size: 20px;
+        cursor: pointer;
+    }
+
+    .profile {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+    .avatar {
+        width: 38px;
+        height: 38px;
+        background: #dbeafe;
+        color: #1d4ed8;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+    }
+
+    /* =========================
+       CONTENT
+    ========================== */
+
+    .content {
+        padding: 30px;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+    .page-header h1 {
+        font-size: 28px;
+    }
+
+    .page-header p {
+        color: var(--muted);
+        margin-top: 6px;
+    }
+
+    .primary-btn {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 12px 18px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .primary-btn:hover {
+        background: var(--primary-dark);
+    }
+
+    /* =========================
+       STATISTICS
+    ========================== */
+
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        margin-bottom: 25px;
+    }
+
+    .stat-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .stat-title {
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .stat-number {
+        font-size: 21px;
+        font-weight: bold;
+        margin-top: 7px;
+    }
+
+    .stat-icon {
+        width: 46px;
+        height: 46px;
+        background: #eff6ff;
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+    }
+
+    /* =========================
+       TOOLBAR
+    ========================== */
+
+    .toolbar {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 17px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .filters {
+        display: flex;
+        gap: 10px;
+    }
+
+    .select {
+        padding: 10px 13px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: white;
+        outline: none;
+    }
+
+    /* =========================
+       TABLE
+    ========================== */
+
+    .table-container {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 1150px;
+    }
+
+    th,
+    td {
+        padding: 15px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+        font-size: 13px;
+    }
+
+    th {
+        color: var(--muted);
+        font-size: 11px;
+        text-transform: uppercase;
+        background: #f8fafc;
+    }
+
+    .payment-id {
+        color: var(--primary);
+        font-weight: bold;
+    }
+
+    .guest-name {
+        font-weight: bold;
+    }
+
+    .amount {
+        font-weight: bold;
+    }
+
+    .paid {
+        color: var(--success);
+        font-weight: bold;
+    }
+
+    .balance {
+        color: var(--danger);
+        font-weight: bold;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: bold;
+    }
+
+    .completed {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .partial {
+        background: #fef3c7;
+        color: #b45309;
+    }
+
+    .pending {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .refunded {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .actions {
+        display: flex;
+        gap: 6px;
+    }
+
+    .action-btn {
+        border: 1px solid var(--border);
+        background: white;
+        padding: 7px 9px;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .view-btn {
+        color: var(--primary);
+    }
+
+    .edit-btn {
+        color: var(--purple);
+    }
+
+    .receipt-btn {
+        color: #0891b2;
+    }
+
+    .delete-btn {
+        color: var(--danger);
+    }
+
+    /* =========================
+       MODAL
+    ========================== */
+
+    .modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.65);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        z-index: 2000;
+    }
+
+    .modal.show {
+        display: flex;
+    }
+
+    .modal-box {
+        width: 700px;
+        max-width: 100%;
+        max-height: 92vh;
+        overflow-y: auto;
+        background: white;
+        border-radius: 14px;
+        padding: 25px;
+    }
+
+    .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 22px;
+    }
+
+    .modal-header h2 {
+        font-size: 21px;
+    }
+
+    .close {
+        border: none;
+        background: none;
+        font-size: 27px;
+        cursor: pointer;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 13px;
+        font-weight: bold;
+        margin-bottom: 6px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 11px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        border-color: var(--primary);
+    }
+
+    .form-group.full {
+        grid-column: 1 / -1;
+    }
+
+    .summary-box {
+        margin-top: 20px;
+        padding: 18px;
+        background: #eff6ff;
+        border-radius: 10px;
+    }
+
+    .summary-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 8px 0;
+    }
+
+    .summary-total {
+        border-top: 1px solid #bfdbfe;
+        padding-top: 10px;
+        margin-top: 10px;
+        font-size: 20px;
+        font-weight: bold;
+    }
+
+    .modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .cancel-btn {
+        border: 1px solid var(--border);
+        background: white;
+        padding: 11px 17px;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    /* =========================
+       VIEW DETAILS
+    ========================== */
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .detail-box {
+        background: #f8fafc;
+        padding: 14px;
+        border-radius: 8px;
+    }
+
+    .detail-box small {
+        display: block;
+        color: var(--muted);
+        margin-bottom: 6px;
+    }
+
+    /* =========================
+       RECEIPT
+    ========================== */
+
+    .receipt {
+        max-width: 500px;
+        margin: auto;
+        background: white;
+        padding: 30px;
+    }
+
+    .receipt-header {
+        text-align: center;
+        border-bottom: 1px dashed #aaa;
+        padding-bottom: 20px;
+    }
+
+    .receipt-header h1 {
+        color: var(--primary);
+    }
+
+    .receipt-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 8px 0;
+    }
+
+    .receipt-total {
+        border-top: 1px dashed #aaa;
+        margin-top: 10px;
+        padding-top: 15px;
+        font-size: 20px;
+        font-weight: bold;
+    }
+
+    .receipt-footer {
+        text-align: center;
+        margin-top: 25px;
+        color: #777;
+        font-size: 12px;
+    }
+
+    /* =========================
+       DARK MODE
+    ========================== */
+
+    body.dark {
+        --background: #0b1120;
+        --card: #111827;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --border: #1f2937;
+    }
+
+    body.dark .navbar,
+    body.dark .search,
+    body.dark .toolbar,
+    body.dark .select,
+    body.dark .modal-box,
+    body.dark .action-btn,
+    body.dark .cancel-btn {
+        background: #111827;
+        color: white;
+    }
+
+    body.dark .search input {
+        color: white;
+    }
+
+    body.dark th {
+        background: #0f172a;
+    }
+
+    body.dark .form-group input,
+    body.dark .form-group select,
+    body.dark .form-group textarea {
+        background: #0f172a;
+        color: white;
+    }
+
+    body.dark .summary-box {
+        background: #0f172a;
+    }
+
+    body.dark .detail-box {
+        background: #0f172a;
+    }
+
+    /* =========================
+       RESPONSIVE
+    ========================== */
+
+    @media (max-width: 1100px) {
+        .stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 800px) {
+        .sidebar {
+            left: -250px;
+        }
+
+        .sidebar.show {
+            left: 0;
+        }
+
+        .main {
+            margin-left: 0;
+        }
+
+        .menu-btn {
+            display: block;
+        }
+
+        .profile-info {
+            display: none;
+        }
+    }
+
+    @media (max-width: 650px) {
+        .content {
+            padding: 18px;
+        }
+
+        .navbar {
+            padding: 0 18px;
+        }
+
+        .search {
+            display: none;
+        }
+
+        .stats {
+            grid-template-columns: 1fr;
+        }
+
+        .toolbar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .filters {
+            flex-direction: column;
+        }
+
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .form-group.full {
+            grid-column: auto;
+        }
+
+        .details-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+```
+
+</head>
+
+<body>
+
+```
+<!-- =========================
+     SIDEBAR
+========================== -->
+
+<aside class="sidebar" id="sidebar">
+
+    <div class="logo">
+        <div class="logo-icon">🏨</div>
+        <h2>Hotel<span>Pro</span></h2>
+    </div>
+
+    <div class="menu-title">Main Menu</div>
+
+    <nav class="menu">
+
+        <a href="dashboard.html">
+            📊 Dashboard
+        </a>
+
+        <a href="rooms.html">
+            🛏️ Rooms
+        </a>
+
+        <a href="customers.html">
+            👥 Guests
+        </a>
+
+        <a href="bookings.html">
+            📅 Bookings
+        </a>
+
+        <a href="payments.html" class="active">
+            💳 Payments
+        </a>
+
+    </nav>
+
+    <div class="menu-title">Management</div>
+
+    <nav class="menu">
+
+        <a href="#">
+            🧹 Housekeeping
+        </a>
+
+        <a href="#">
+            👨‍💼 Staff
+        </a>
+
+        <a href="#">
+            📈 Reports
+        </a>
+
+        <a href="#">
+            ⚙️ Settings
+        </a>
+
+    </nav>
+
+    <div class="logout">
+
+        <nav class="menu">
+
+            <a href="#">
+                🚪 Logout
+            </a>
+
+        </nav>
+
+    </div>
+
+</aside>
+
+
+<!-- =========================
+     MAIN
+========================== -->
+
+<main class="main">
+
+    <!-- NAVBAR -->
+
+    <header class="navbar">
+
+        <div class="left-nav">
+
+            <button
+                class="menu-btn"
+                onclick="toggleSidebar()">
+                ☰
+            </button>
+
+            <div class="search">
+                🔎
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search payment, guest..."
+                    onkeyup="searchPayments()">
+            </div>
+
+        </div>
+
+
+        <div class="right-nav">
+
+            <div
+                class="notification"
+                onclick="showNotifications()">
+
+                🔔
+
+                <span>3</span>
+
+            </div>
+
+
+            <button
+                class="dark-btn"
+                onclick="toggleDarkMode()">
+
+                🌙
+
+            </button>
+
+
+            <div class="profile">
+
+                <div class="avatar">
+                    AD
+                </div>
+
+                <div class="profile-info">
+
+                    <strong>Admin</strong>
+
+                    <br>
+
+                    <small style="color:#7b8498;">
+                        Administrator
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- CONTENT -->
+
+    <section class="content">
+
+        <div class="page-header">
+
+            <div>
+
+                <h1>
+                    Payment Management
+                </h1>
+
+                <p>
+                    Manage payments, invoices, balances and receipts.
+                </p>
+
+            </div>
+
+
+            <button
+                class="primary-btn"
+                onclick="openAddPayment()">
+
+                ＋ Record Payment
+
+            </button>
+
+        </div>
+
+
+        <!-- =========================
+             STATISTICS
+        ========================== -->
+
+        <div class="stats">
+
+            <div class="stat-card">
+
+                <div>
+
+                    <div class="stat-title">
+                        Total Revenue
+                    </div>
+
+                    <div
+                        class="stat-number"
+                        id="totalRevenue">
+                        0 RWF
+                    </div>
+
+                </div>
+
+                <div class="stat-icon">
+                    💰
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div>
+
+                    <div class="stat-title">
+                        Total Paid
+                    </div>
+
+                    <div
+                        class="stat-number"
+                        id="paidAmount">
+                        0 RWF
+                    </div>
+
+                </div>
+
+                <div class="stat-icon">
+                    ✅
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div>
+
+                    <div class="stat-title">
+                        Outstanding
+                    </div>
+
+                    <div
+                        class="stat-number"
+                        id="outstandingAmount">
+                        0 RWF
+                    </div>
+
+                </div>
+
+                <div class="stat-icon">
+                    ⏳
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div>
+
+                    <div class="stat-title">
+                        Transactions
+                    </div>
+
+                    <div
+                        class="stat-number"
+                        id="transactionCount">
+                        0
+                    </div>
+
+                </div>
+
+                <div class="stat-icon">
+                    💳
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =========================
+             TOOLBAR
+        ========================== -->
+
+        <div class="toolbar">
+
+            <strong>
+                Payment Transactions
+            </strong>
+
+
+            <div class="filters">
+
+                <select
+                    class="select"
+                    id="statusFilter"
+                    onchange="filterPayments()">
+
+                    <option value="all">
+                        All Status
+                    </option>
+
+                    <option value="Completed">
+                        Completed
+                    </option>
+
+                    <option value="Partial">
+                        Partial
+                    </option>
+
+                    <option value="Pending">
+                        Pending
+                    </option>
+
+                    <option value="Refunded">
+                        Refunded
+                    </option>
+
+                </select>
+
+
+                <select
+                    class="select"
+                    id="methodFilter"
+                    onchange="filterPayments()">
+
+                    <option value="all">
+                        All Methods
+                    </option>
+
+                    <option value="Cash">
+                        Cash
+                    </option>
+
+                    <option value="Card">
+                        Card
+                    </option>
+
+                    <option value="Mobile Money">
+                        Mobile Money
+                    </option>
+
+                    <option value="Bank Transfer">
+                        Bank Transfer
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <!-- =========================
+             PAYMENT TABLE
+        ========================== -->
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Payment ID
+                        </th>
+
+                        <th>
+                            Guest
+                        </th>
+
+                        <th>
+                            Booking
+                        </th>
+
+                        <th>
+                            Invoice
+                        </th>
+
+                        <th>
+                            Total
+                        </th>
+
+                        <th>
+                            Paid
+                        </th>
+
+                        <th>
+                            Balance
+                        </th>
+
+                        <th>
+                            Method
+                        </th>
+
+                        <th>
+                            Status
+                        </th>
+
+                        <th>
+                            Actions
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody id="paymentTable"></tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- =========================
+     ADD / EDIT PAYMENT MODAL
+========================== -->
+
+<div
+    class="modal"
+    id="paymentModal">
+
+    <div class="modal-box">
+
+        <div class="modal-header">
+
+            <h2 id="modalTitle">
+                Record Payment
+            </h2>
+
+            <button
+                class="close"
+                onclick="closePaymentModal()">
+
+                ×
+
+            </button>
+
+        </div>
+
+
+        <form
+            id="paymentForm"
+            onsubmit="savePayment(event)">
+
+            <div class="form-grid">
+
+
+                <div class="form-group">
+
+                    <label>
+                        Guest
+                    </label>
+
+                    <select
+                        id="guest"
+                        required>
+
+                        <option value="">
+                            Select Guest
+                        </option>
+
+                        <option>
+                            John Doe
+                        </option>
+
+                        <option>
+                            Alice Mukamana
+                        </option>
+
+                        <option>
+                            Peter Kamau
+                        </option>
+
+                        <option>
+                            Sarah Uwase
+                        </option>
+
+                        <option>
+                            Michael Smith
+                        </option>
+
+                        <option>
+                            Diane Uwimana
+                        </option>
+
+                        <option>
+                            David Mugisha
+                        </option>
+
+                        <option>
+                            Emma Johnson
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Booking ID
+                    </label>
+
+                    <select
+                        id="booking"
+                        required>
+
+                        <option value="">
+                            Select Booking
+                        </option>
+
+                        <option>
+                            BK-1001
+                        </option>
+
+                        <option>
+                            BK-1002
+                        </option>
+
+                        <option>
+                            BK-1003
+                        </option>
+
+                        <option>
+                            BK-1004
+                        </option>
+
+                        <option>
+                            BK-1005
+                        </option>
+
+                        <option>
+                            BK-1006
+                        </option>
+
+                        <option>
+                            BK-1007
+                        </option>
+
+                        <option>
+                            BK-1008
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Invoice Number
+                    </label>
+
+                    <input
+                        type="text"
+                        id="invoice"
+                        placeholder="INV-1001"
+                        required>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Payment Method
+                    </label>
+
+                    <select
+                        id="method"
+                        required>
+
+                        <option value="">
+                            Select Method
+                        </option>
+
+                        <option>
+                            Cash
+                        </option>
+
+                        <option>
+                            Card
+                        </option>
+
+                        <option>
+                            Mobile Money
+                        </option>
+
+                        <option>
+                            Bank Transfer
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Total Invoice Amount
+                    </label>
+
+                    <input
+                        type="number"
+                        id="totalAmount"
+                        min="0"
+                        placeholder="Total amount"
+                        oninput="calculateBalance()"
+                        required>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Amount Paid
+                    </label>
+
+                    <input
+                        type="number"
+                        id="paidAmountInput"
+                        min="0"
+                        placeholder="Amount paid"
+                        oninput="calculateBalance()"
+                        required>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Payment Date
+                    </label>
+
+                    <input
+                        type="date"
+                        id="paymentDate"
+                        required>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Payment Status
+                    </label>
+
+                    <select id="paymentStatus">
+
+                        <option>
+                            Completed
+                        </option>
+
+                        <option>
+                            Partial
+                        </option>
+
+                        <option>
+                            Pending
+                        </option>
+
+                        <option>
+                            Refunded
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group full">
+
+                    <label>
+                        Transaction Reference
+                    </label>
+
+                    <input
+                        type="text"
+                        id="reference"
+                        placeholder="Transaction / receipt reference">
+
+                </div>
+
+            </div>
+
+
+            <!-- PAYMENT SUMMARY -->
+
+            <div class="summary-box">
+
+                <div class="summary-row">
+
+                    <span>
+                        Invoice Total
+                    </span>
+
+                    <strong id="summaryTotal">
+                        0 RWF
+                    </strong>
+
+                </div>
+
+
+                <div class="summary-row">
+
+                    <span>
+                        Amount Paid
+                    </span>
+
+                    <strong id="summaryPaid">
+                        0 RWF
+                    </strong>
+
+                </div>
+
+
+                <div class="summary-row summary-total">
+
+                    <span>
+                        Balance
+                    </span>
+
+                    <strong id="summaryBalance">
+                        0 RWF
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="cancel-btn"
+                    onclick="closePaymentModal()">
+
+                    Cancel
+
+                </button>
+
+
+                <button
+                    type="submit"
+                    class="primary-btn">
+
+                    Save Payment
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     VIEW PAYMENT MODAL
+========================== -->
+
+<div
+    class="modal"
+    id="viewModal">
+
+    <div class="modal-box">
+
+        <div class="modal-header">
+
+            <h2>
+                Payment Details
+            </h2>
+
+            <button
+                class="close"
+                onclick="closeViewModal()">
+
+                ×
+
+            </button>
+
+        </div>
+
+
+        <div id="paymentDetails"></div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     RECEIPT MODAL
+========================== -->
+
+<div
+    class="modal"
+    id="receiptModal">
+
+    <div class="modal-box">
+
+        <div class="modal-header">
+
+            <h2>
+                Payment Receipt
+            </h2>
+
+            <button
+                class="close"
+                onclick="closeReceiptModal()">
+
+                ×
+
+            </button>
+
+        </div>
+
+
+        <div id="receiptContent"></div>
+
+
+        <div class="modal-footer">
+
+            <button
+                class="primary-btn"
+                onclick="printReceipt()">
+
+                🖨️ Print Receipt
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    /* =========================
+       TEMPORARY PAYMENT DATA
+    ========================== */
+
+    let payments = [];
+
+    let editingPaymentId = null;
+
+
+        {
+            id: "PAY-1002",
+            guest: "Alice Mukamana",
+            booking: "BK-1002",
+            invoice: "INV-1002",
+            total: 50000,
+            paid: 30000,
+            balance: 20000,
+            method: "Cash",
+            status: "Partial",
+            date: "2026-08-08",
+            reference: "CASH-1002"
+        },
+
+        {
+            id: "PAY-1003",
+            guest: "Peter Kamau",
+            booking: "BK-1003",
+            invoice: "INV-1003",
+            total: 50000,
+            paid: 50000,
+            balance: 0,
+            method: "Card",
+            status: "Completed",
+            date: "2026-08-08",
+            reference: "CARD-77421"
+        },
+
+        {
+            id: "PAY-1004",
+            guest: "Sarah Uwase",
+            booking: "BK-1004",
+            invoice: "INV-1004",
+            total: 360000,
+            paid: 100000,
+            balance: 260000,
+            method: "Bank Transfer",
+            status: "Partial",
+            date: "2026-08-08",
+            reference: "BANK-44221"
+        },
+
+        {
+            id: "PAY-1005",
+            guest: "Michael Smith",
+            booking: "BK-1005",
+            invoice: "INV-1005",
+            total: 480000,
+            paid: 480000,
+            balance: 0,
+            method: "Card",
+            status: "Completed",
+            date: "2026-08-07",
+            reference: "CARD-77422"
+        },
+
+        {
+            id: "PAY-1006",
+            guest: "Diane Uwimana",
+            booking: "BK-1006",
+            invoice: "INV-1006",
+            total: 50000,
+            paid: 0,
+            balance: 50000,
+            method: "Cash",
+            status: "Pending",
+            date: "2026-08-07",
+            reference: ""
+        }
+
+    ];
+
+
+    let editingPaymentId = null;
+
+
+    /* =========================
+       FORMAT MONEY
+    ========================== */
+
+    function formatMoney(amount) {
+
+        return new Intl.NumberFormat("en-RW").format(amount) + " RWF";
+
+    }
+
+
+    /* =========================
+       DISPLAY PAYMENTS
+    ========================== */
+
+    function displayPayments(data = payments) {
+
+        const table = document.getElementById("paymentTable");
+
+        table.innerHTML = "";
+
+
+        if (data.length === 0) {
+
+            table.innerHTML = `
+                <tr>
+                    <td colspan="10"
+                        style="text-align:center;padding:40px;color:#7b8498;">
+
+                        <h3>No payments found</h3>
+
+                        <p style="margin-top:8px;">
+                            Try another search or filter.
+                        </p>
+
+                    </td>
+                </tr>
+            `;
+
+            return;
+
+        }
+
+
+        data.forEach(payment => {
+
+            const statusClass =
+                payment.status.toLowerCase();
+
+
+            table.innerHTML += `
+
+                <tr>
+
+                    <td class="payment-id">
+                        ${payment.id}
+                    </td>
+
+                    <td>
+                        <div class="guest-name">
+                            ${payment.guest}
+                        </div>
+                    </td>
+
+                    <td>
+                        ${payment.booking}
+                    </td>
+
+                    <td>
+                        ${payment.invoice}
+                    </td>
+
+                    <td class="amount">
+                        ${formatMoney(payment.total)}
+                    </td>
+
+                    <td class="paid">
+                        ${formatMoney(payment.paid)}
+                    </td>
+
+                    <td class="${payment.balance > 0 ? "balance" : "paid"}">
+                        ${formatMoney(payment.balance)}
+                    </td>
+
+                    <td>
+                        ${payment.method}
+                    </td>
+
+                    <td>
+                        <span class="status ${statusClass}">
+                            ${payment.status}
+                        </span>
+                    </td>
+
+                    <td>
+
+                        <div class="actions">
+
+                            <button
+                                class="action-btn view-btn"
+                                onclick="viewPayment('${payment.id}')"
+                                title="View">
+
+                                👁️
+
+                            </button>
+
+
+                            <button
+                                class="action-btn edit-btn"
+                                onclick="editPayment('${payment.id}')"
+                                title="Edit">
+
+                                ✏️
+
+                            </button>
+
+
+                            <button
+                                class="action-btn receipt-btn"
+                                onclick="showReceipt('${payment.id}')"
+                                title="Receipt">
+
+                                🧾
+
+                            </button>
+
+
+                            <button
+                                class="action-btn delete-btn"
+                                onclick="deletePayment('${payment.id}')"
+                                title="Delete">
+
+                                🗑️
+
+                            </button>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            `;
+
+        });
+
+    }
+
+
+    /* =========================
+       UPDATE STATISTICS
+    ========================== */
+
+    function updateStatistics() {
+
+        const totalRevenue =
+            payments.reduce(
+                (sum, payment) =>
+                    sum + payment.total,
+                0
+            );
+
+
+        const paid =
+            payments.reduce(
+                (sum, payment) =>
+                    sum + payment.paid,
+                0
+            );
+
+
+        const outstanding =
+            payments.reduce(
+                (sum, payment) =>
+                    sum + payment.balance,
+                0
+            );
+
+
+        document.getElementById("totalRevenue")
+            .innerText = formatMoney(totalRevenue);
+
+
+        document.getElementById("paidAmount")
+            .innerText = formatMoney(paid);
+
+
+        document.getElementById("outstandingAmount")
+            .innerText = formatMoney(outstanding);
+
+
+        document.getElementById("transactionCount")
+            .innerText = payments.length;
+
+    }
+
+
+    /* =========================
+       OPEN ADD PAYMENT
+    ========================== */
+
+    function openAddPayment() {
+
+        editingPaymentId = null;
+
+        document.getElementById("modalTitle")
+            .innerText = "Record Payment";
+
+
+        document.getElementById("paymentForm")
+            .reset();
+
+
+        document.getElementById("paymentDate")
+            .value =
+            new Date().toISOString().split("T")[0];
+
+
+        document.getElementById("summaryTotal")
+            .innerText = "0 RWF";
+
+
+        document.getElementById("summaryPaid")
+            .innerText = "0 RWF";
+
+
+        document.getElementById("summaryBalance")
+            .innerText = "0 RWF";
+
+
+        document.getElementById("paymentModal")
+            .classList.add("show");
+
+    }
+
+
+    /* =========================
+       CLOSE PAYMENT MODAL
+    ========================== */
+
+    function closePaymentModal() {
+
+        document.getElementById("paymentModal")
+            .classList.remove("show");
+
+    }
+
+
+    /* =========================
+       CALCULATE BALANCE
+    ========================== */
+
+    function calculateBalance() {
+
+        const total =
+            Number(
+                document.getElementById("totalAmount").value
+            ) || 0;
+
+
+        const paid =
+            Number(
+                document.getElementById("paidAmountInput").value
+            ) || 0;
+
+
+        const balance =
+            Math.max(total - paid, 0);
+
+
+        document.getElementById("summaryTotal")
+            .innerText = formatMoney(total);
+
+
+        document.getElementById("summaryPaid")
+            .innerText = formatMoney(paid);
+
+
+        document.getElementById("summaryBalance")
+            .innerText = formatMoney(balance);
+
+
+        const status =
+            document.getElementById("paymentStatus");
+
+
+        if (paid <= 0) {
+
+            status.value = "Pending";
+
+        } else if (paid < total) {
+
+            status.value = "Partial";
+
+        } else {
+
+            status.value = "Completed";
+
+        }
+
+    }
+
+
+    /* =========================
+       SAVE PAYMENT
+    ========================== */
+
+    function savePayment(event) {
+
+        event.preventDefault();
+
+
+        const total =
+            Number(
+                document.getElementById("totalAmount").value
+            );
+
+
+        const paid =
+            Number(
+                document.getElementById("paidAmountInput").value
+            );
+
+
+        if (paid > total) {
+
+            alert(
+                "Amount paid cannot be greater than invoice amount."
+            );
+
+            return;
+
+        }
+
+
+        const payment = {
+
+            id:
+                editingPaymentId ||
+                generatePaymentID(),
+
+            guest:
+                document.getElementById("guest").value,
+
+            booking:
+                document.getElementById("booking").value,
+
+            invoice:
+                document.getElementById("invoice").value,
+
+            total:
+                total,
+
+            paid:
+                paid,
+
+            balance:
+                total - paid,
+
+            method:
+                document.getElementById("method").value,
+
+            status:
+                document.getElementById("paymentStatus").value,
+
+            date:
+                document.getElementById("paymentDate").value,
+
+            reference:
+                document.getElementById("reference").value
+
+        };
+
+
+        if (editingPaymentId) {
+
+            const index =
+                payments.findIndex(
+                    payment =>
+                        payment.id === editingPaymentId
+                );
+
+
+            payments[index] = payment;
+
+
+            alert(
+                "Payment updated successfully!"
+            );
+
+        } else {
+
+            payments.push(payment);
+
+
+            alert(
+                "Payment recorded successfully!"
+            );
+
+        }
+
+
+        displayPayments();
+
+        updateStatistics();
+
+        closePaymentModal();
+
+    }
+
+
+    /* =========================
+       GENERATE PAYMENT ID
+    ========================== */
+
+    function generatePaymentID() {
+
+        return "PAY-" +
+            (1001 + payments.length);
+
+    }
+
+
+    /* =========================
+       EDIT PAYMENT
+    ========================== */
+
+    function editPayment(id) {
+
+        const payment =
+            payments.find(
+                payment =>
+                    payment.id === id
+            );
+
+
+        if (!payment) return;
+
+
+        editingPaymentId = id;
+
+
+        document.getElementById("modalTitle")
+            .innerText = "Edit Payment";
+
+
+        document.getElementById("guest")
+            .value = payment.guest;
+
+
+        document.getElementById("booking")
+            .value = payment.booking;
+
+
+        document.getElementById("invoice")
+            .value = payment.invoice;
+
+
+        document.getElementById("totalAmount")
+            .value = payment.total;
+
+
+        document.getElementById("paidAmountInput")
+            .value = payment.paid;
+
+
+        document.getElementById("method")
+            .value = payment.method;
+
+
+        document.getElementById("paymentStatus")
+            .value = payment.status;
+
+
+        document.getElementById("paymentDate")
+            .value = payment.date;
+
+
+        document.getElementById("reference")
+            .value = payment.reference;
+
+
+        calculateBalance();
+
+
+        document.getElementById("paymentModal")
+            .classList.add("show");
+
+    }
+
+
+    /* =========================
+       DELETE PAYMENT
+    ========================== */
+
+    function deletePayment(id) {
+
+        const payment =
+            payments.find(
+                payment =>
+                    payment.id === id
+            );
+
+
+        if (!payment) return;
+
+
+        const confirmed =
+            confirm(
+                `Are you sure you want to delete ${payment.id}?`
+            );
+
+
+        if (!confirmed) return;
+
+
+        payments =
+            payments.filter(
+                payment =>
+                    payment.id !== id
+            );
+
+
+        displayPayments();
+
+        updateStatistics();
+
+    }
+
+
+    /* =========================
+       VIEW PAYMENT
+    ========================== */
+
+    function viewPayment(id) {
+
+        const payment =
+            payments.find(
+                payment =>
+                    payment.id === id
+            );
+
+
+        if (!payment) return;
+
+
+        document.getElementById("paymentDetails")
+            .innerHTML = `
+
+                <div style="
+                    text-align:center;
+                    margin-bottom:25px;
+                ">
+
+                    <div style="
+                        font-size:25px;
+                        font-weight:bold;
+                        color:#2563eb;
+                    ">
+                        ${payment.id}
+                    </div>
+
+                    <p style="
+                        color:#7b8498;
+                        margin-top:6px;
+                    ">
+                        ${payment.status}
+                    </p>
+
+                </div>
+
+
+                <div class="details-grid">
+
+                    ${detailBox(
+                        "Guest",
+                        payment.guest
+                    )}
+
+                    ${detailBox(
+                        "Booking",
+                        payment.booking
+                    )}
+
+                    ${detailBox(
+                        "Invoice",
+                        payment.invoice
+                    )}
+
+                    ${detailBox(
+                        "Payment Date",
+                        payment.date
+                    )}
+
+                    ${detailBox(
+                        "Payment Method",
+                        payment.method
+                    )}
+
+                    ${detailBox(
+                        "Reference",
+                        payment.reference || "None"
+                    )}
+
+                    ${detailBox(
+                        "Invoice Amount",
+                        formatMoney(payment.total)
+                    )}
+
+                    ${detailBox(
+                        "Amount Paid",
+                        formatMoney(payment.paid)
+                    )}
+
+                    ${detailBox(
+                        "Balance",
+                        formatMoney(payment.balance)
+                    )}
+
+                </div>
+
+            `;
+
+
+        document.getElementById("viewModal")
+            .classList.add("show");
+
+    }
+
+
+    /* =========================
+       DETAIL BOX
+    ========================== */
+
+    function detailBox(label, value) {
+
+        return `
+
+            <div class="detail-box">
+
+                <small>
+                    ${label}
+                </small>
+
+                <strong>
+                    ${value}
+                </strong>
+
+            </div>
+
+        `;
+
+    }
+
+
+    /* =========================
+       CLOSE VIEW MODAL
+    ========================== */
+
+    function closeViewModal() {
+
+        document.getElementById("viewModal")
+            .classList.remove("show");
+
+    }
+
+
+    /* =========================
+       SHOW RECEIPT
+    ========================== */
+
+    function showReceipt(id) {
+
+        const payment =
+            payments.find(
+                payment =>
+                    payment.id === id
+            );
+
+
+        if (!payment) return;
+
+
+        document.getElementById("receiptContent")
+            .innerHTML = `
+
+                <div class="receipt">
+
+                    <div class="receipt-header">
+
+                        <h1>
+                            HotelPro
+                        </h1>
+
+                        <p>
+                            Hotel & Hospitality Management
+                        </p>
+
+                        <p>
+                            Kigali, Rwanda
+                        </p>
+
+                        <br>
+
+                        <strong>
+                            PAYMENT RECEIPT
+                        </strong>
+
+                    </div>
+
+
+                    <div style="margin-top:20px;">
+
+                        <div class="receipt-row">
+                            <span>Receipt No:</span>
+                            <strong>${payment.id}</strong>
+                        </div>
+
+                        <div class="receipt-row">
+                            <span>Date:</span>
+                            <strong>${payment.date}</strong>
+                        </div>
+
+                        <div class="receipt-row">
+                            <span>Guest:</span>
+                            <strong>${payment.guest}</strong>
+                        </div>
+
+                        <div class="receipt-row">
+                            <span>Booking:</span>
+                            <strong>${payment.booking}</strong>
+                        </div>
+
+                        <div class="receipt-row">
+                            <span>Invoice:</span>
+                            <strong>${payment.invoice}</strong>
+                        </div>
+
+                        <div class="receipt-row">
+                            <span>Payment Method:</span>
+                            <strong>${payment.method}</strong>
+                        </div>
+
+                        <div class="receipt-row">
+                            <span>Reference:</span>
+                            <strong>
+                                ${payment.reference || "N/A"}
+                            </strong>
+                        </div>
+
+                        <div class="receipt-row">
+                            <span>Invoice Total:</span>
+                            <strong>
+                                ${formatMoney(payment.total)}
+                            </strong>
+                        </div>
+
+                        <div class="receipt-row">
+                            <span>Amount Paid:</span>
+                            <strong>
+                                ${formatMoney(payment.paid)}
+                            </strong>
+                        </div>
+
+                        <div class="receipt-row receipt-total">
+                            <span>Balance:</span>
+                            <strong>
+                                ${formatMoney(payment.balance)}
+                            </strong>
+                        </div>
+
+                    </div>
+
+
+                    <div class="receipt-footer">
+
+                        <p>
+                            Thank you for staying with HotelPro.
+                        </p>
+
+                        <p>
+                            This is a computer-generated receipt.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            `;
+
+
+        document.getElementById("receiptModal")
+            .classList.add("show");
+
+    }
+
+
+    /* =========================
+       CLOSE RECEIPT
+    ========================== */
+
+    function closeReceiptModal() {
+
+        document.getElementById("receiptModal")
+            .classList.remove("show");
+
+    }
+
+
+    /* =========================
+       PRINT RECEIPT
+    ========================== */
+
+    function printReceipt() {
+
+        const content =
+            document.getElementById("receiptContent")
+                .innerHTML;
+
+
+        const printWindow =
+            window.open(
+                "",
+                "",
+                "width=800,height=700"
+            );
+
+
+        printWindow.document.write(`
+
+            <!DOCTYPE html>
+
+            <html>
+
+            <head>
+
+                <title>
+                    HotelPro Payment Receipt
+                </title>
+
+                <style>
+
+                    body {
+                        font-family: Arial, sans-serif;
+                        padding: 30px;
+                    }
+
+                    .receipt {
+                        max-width: 500px;
+                        margin: auto;
+                    }
+
+                    .receipt-header {
+                        text-align: center;
+                        border-bottom: 1px dashed #aaa;
+                        padding-bottom: 20px;
+                    }
+
+                    .receipt-header h1 {
+                        color: #2563eb;
+                    }
+
+                    .receipt-row {
+                        display: flex;
+                        justify-content: space-between;
+                        gap: 20px;
+                        padding: 8px 0;
+                    }
+
+                    .receipt-total {
+                        border-top: 1px dashed #aaa;
+                        padding-top: 15px;
+                        font-size: 20px;
+                        font-weight: bold;
+                    }
+
+                    .receipt-footer {
+                        text-align: center;
+                        margin-top: 30px;
+                        color: #777;
+                    }
+
+                </style>
+
+            </head>
+
+            <body>
+
+                ${content}
+
+                <script>
+
+                    window.onload = function() {
+                        window.print();
+                    };
+
+                <\/script>
+
+            </body>
+
+            </html>
+
+        `);
+
+
+        printWindow.document.close();
+
+    }
+
+
+    /* =========================
+       SEARCH PAYMENTS
+    ========================== */
+
+    function searchPayments() {
+
+        const query =
+            document.getElementById("searchInput")
+                .value
+                .toLowerCase();
+
+
+        const results =
+            payments.filter(payment =>
+
+                payment.id
+                    .toLowerCase()
+                    .includes(query)
+
+                ||
+
+                payment.guest
+                    .toLowerCase()
+                    .includes(query)
+
+                ||
+
+                payment.booking
+                    .toLowerCase()
+                    .includes(query)
+
+                ||
+
+                payment.invoice
+                    .toLowerCase()
+                    .includes(query)
+
+                ||
+
+                payment.method
+                    .toLowerCase()
+                    .includes(query)
+
+            );
+
+
+        displayPayments(results);
+
+    }
+
+
+    /* =========================
+       FILTER PAYMENTS
+    ========================== */
+
+    function filterPayments() {
+
+        const status =
+            document.getElementById("statusFilter")
+                .value;
+
+
+        const method =
+            document.getElementById("methodFilter")
+                .value;
+
+
+        const results =
+            payments.filter(payment => {
+
+                const statusMatch =
+                    status === "all" ||
+                    payment.status === status;
+
+
+                const methodMatch =
+                    method === "all" ||
+                    payment.method === method;
+
+
+                return statusMatch && methodMatch;
+
+            });
+
+
+        displayPayments(results);
+
+    }
+
+
+    /* =========================
+       SIDEBAR
+    ========================== */
+
+    function toggleSidebar() {
+
+        document
+            .getElementById("sidebar")
+            .classList
+            .toggle("show");
+
+    }
+
+
+    /* =========================
+       DARK MODE
+    ========================== */
+
+    function toggleDarkMode() {
+
+        document.body.classList.toggle("dark");
+
+    }
+
+
+    /* =========================
+       NOTIFICATIONS
+    ========================== */
+
+    function showNotifications() {
+
+        alert(
+            "Payment Notifications\n\n" +
+            "• 2 outstanding balances\n" +
+            "• 1 pending payment\n" +
+            "• 3 payments received today"
+        );
+
+    }
+
+
+    /* =========================
+       INITIALIZE PAGE
+    ========================== */
+
+    document.getElementById("paymentDate")
+        .value =
+        new Date()
+            .toISOString()
+            .split("T")[0];
+
+
+    displayPayments();
+
+    updateStatistics();
+
+</script>
+```
+
+</body>
+</html>

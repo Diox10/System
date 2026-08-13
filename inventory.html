@@ -1,0 +1,3123 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HotelPro - Inventory Management</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+:root{
+    --primary:#2563eb;
+    --primary-dark:#1d4ed8;
+    --background:#f5f7fb;
+    --card:#ffffff;
+    --text:#172033;
+    --muted:#7b8498;
+    --border:#e5e7eb;
+    --success:#16a34a;
+    --warning:#f59e0b;
+    --danger:#dc2626;
+    --purple:#7c3aed;
+}
+
+body{
+    background:var(--background);
+    color:var(--text);
+}
+
+/* ================= SIDEBAR ================= */
+
+.sidebar{
+    position:fixed;
+    top:0;
+    left:0;
+    width:250px;
+    height:100vh;
+    background:#0f172a;
+    color:white;
+    padding:20px 15px;
+    z-index:1000;
+    transition:.3s;
+}
+
+.logo{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:0 10px 30px;
+}
+
+.logo-icon{
+    width:42px;
+    height:42px;
+    border-radius:10px;
+    background:var(--primary);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:21px;
+}
+
+.logo h2{
+    font-size:20px;
+}
+
+.logo span{
+    color:#60a5fa;
+}
+
+.menu-title{
+    color:#64748b;
+    font-size:11px;
+    margin:18px 10px 8px;
+    text-transform:uppercase;
+    font-weight:bold;
+}
+
+.menu a{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:12px;
+    margin:4px 0;
+    color:#cbd5e1;
+    text-decoration:none;
+    border-radius:9px;
+    font-size:14px;
+}
+
+.menu a:hover,
+.menu a.active{
+    background:#1e3a8a;
+    color:white;
+}
+
+.logout{
+    position:absolute;
+    bottom:20px;
+    left:15px;
+    right:15px;
+}
+
+/* ================= MAIN ================= */
+
+.main{
+    margin-left:250px;
+    min-height:100vh;
+}
+
+.navbar{
+    height:72px;
+    background:white;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 30px;
+}
+
+.left-nav{
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.menu-btn{
+    display:none;
+    border:none;
+    background:none;
+    font-size:24px;
+    cursor:pointer;
+}
+
+.search{
+    width:330px;
+    background:#f8fafc;
+    border:1px solid var(--border);
+    border-radius:9px;
+    padding:10px 14px;
+    display:flex;
+    gap:8px;
+}
+
+.search input{
+    width:100%;
+    border:none;
+    outline:none;
+    background:transparent;
+}
+
+.right-nav{
+    display:flex;
+    align-items:center;
+    gap:20px;
+}
+
+.notification{
+    position:relative;
+    font-size:20px;
+    cursor:pointer;
+}
+
+.notification span{
+    position:absolute;
+    top:-7px;
+    right:-7px;
+    width:16px;
+    height:16px;
+    background:red;
+    color:white;
+    border-radius:50%;
+    font-size:9px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.dark-btn{
+    border:none;
+    background:none;
+    font-size:20px;
+    cursor:pointer;
+}
+
+.profile{
+    display:flex;
+    align-items:center;
+    gap:9px;
+}
+
+.avatar{
+    width:38px;
+    height:38px;
+    background:#dbeafe;
+    color:#1d4ed8;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:bold;
+}
+
+/* ================= CONTENT ================= */
+
+.content{
+    padding:30px;
+}
+
+.page-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+}
+
+.page-header h1{
+    font-size:28px;
+}
+
+.page-header p{
+    color:var(--muted);
+    margin-top:6px;
+}
+
+.primary-btn{
+    background:var(--primary);
+    color:white;
+    border:none;
+    padding:12px 18px;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.primary-btn:hover{
+    background:var(--primary-dark);
+}
+
+/* ================= STATS ================= */
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:18px;
+    margin-bottom:25px;
+}
+
+.stat-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+}
+
+.stat-title{
+    color:var(--muted);
+    font-size:13px;
+}
+
+.stat-number{
+    font-size:23px;
+    font-weight:bold;
+    margin-top:7px;
+}
+
+.stat-icon{
+    width:46px;
+    height:46px;
+    background:#eff6ff;
+    border-radius:11px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:20px;
+}
+
+/* ================= TOOLBAR ================= */
+
+.toolbar{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:17px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    margin-bottom:20px;
+}
+
+.filters{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.select{
+    padding:10px 13px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    background:white;
+    outline:none;
+}
+
+/* ================= TABLE ================= */
+
+.table-container{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    overflow-x:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:1250px;
+}
+
+th,
+td{
+    padding:15px;
+    text-align:left;
+    border-bottom:1px solid var(--border);
+    font-size:13px;
+}
+
+th{
+    color:var(--muted);
+    font-size:11px;
+    text-transform:uppercase;
+    background:#f8fafc;
+}
+
+.product-info{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.product-icon{
+    width:40px;
+    height:40px;
+    border-radius:9px;
+    background:#eff6ff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:19px;
+}
+
+.product-name{
+    font-weight:bold;
+}
+
+.product-code{
+    color:var(--muted);
+    font-size:11px;
+    margin-top:3px;
+}
+
+.stock{
+    font-weight:bold;
+}
+
+.stock.good{
+    color:var(--success);
+}
+
+.stock.low{
+    color:var(--warning);
+}
+
+.stock.out{
+    color:var(--danger);
+}
+
+.status{
+    display:inline-block;
+    padding:5px 10px;
+    border-radius:20px;
+    font-size:10px;
+    font-weight:bold;
+}
+
+.in-stock{
+    background:#dcfce7;
+    color:#15803d;
+}
+
+.low-stock{
+    background:#fef3c7;
+    color:#b45309;
+}
+
+.out-stock{
+    background:#fee2e2;
+    color:#b91c1c;
+}
+
+.actions{
+    display:flex;
+    gap:6px;
+}
+
+.action-btn{
+    border:1px solid var(--border);
+    background:white;
+    padding:7px 9px;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+.view-btn{
+    color:var(--primary);
+}
+
+.edit-btn{
+    color:var(--purple);
+}
+
+.stock-in-btn{
+    color:var(--success);
+}
+
+.stock-out-btn{
+    color:var(--danger);
+}
+
+/* ================= MODAL ================= */
+
+.modal{
+    position:fixed;
+    inset:0;
+    background:rgba(15,23,42,.65);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    z-index:2000;
+}
+
+.modal.show{
+    display:flex;
+}
+
+.modal-box{
+    width:800px;
+    max-width:100%;
+    max-height:92vh;
+    overflow-y:auto;
+    background:white;
+    border-radius:14px;
+    padding:25px;
+}
+
+.modal-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:22px;
+}
+
+.modal-header h2{
+    font-size:21px;
+}
+
+.close{
+    border:none;
+    background:none;
+    font-size:27px;
+    cursor:pointer;
+}
+
+.form-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+}
+
+.form-group label{
+    display:block;
+    font-size:13px;
+    font-weight:bold;
+    margin-bottom:6px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea{
+    width:100%;
+    padding:11px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    outline:none;
+}
+
+.form-group textarea{
+    min-height:90px;
+    resize:vertical;
+}
+
+.form-group.full{
+    grid-column:1/-1;
+}
+
+.modal-footer{
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    margin-top:20px;
+}
+
+.cancel-btn{
+    border:1px solid var(--border);
+    background:white;
+    padding:11px 17px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+/* ================= STOCK MOVEMENT ================= */
+
+.movement-type{
+    display:flex;
+    gap:10px;
+    margin-bottom:18px;
+}
+
+.movement-btn{
+    flex:1;
+    padding:12px;
+    border:1px solid var(--border);
+    background:white;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.movement-btn.selected-in{
+    background:#dcfce7;
+    color:#15803d;
+    border-color:#86efac;
+}
+
+.movement-btn.selected-out{
+    background:#fee2e2;
+    color:#b91c1c;
+    border-color:#fca5a5;
+}
+
+/* ================= DETAILS ================= */
+
+.details-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+}
+
+.detail-box{
+    background:#f8fafc;
+    padding:14px;
+    border-radius:8px;
+}
+
+.detail-box small{
+    display:block;
+    color:var(--muted);
+    margin-bottom:6px;
+}
+
+.detail-box.full{
+    grid-column:1/-1;
+}
+
+/* ================= ALERT ================= */
+
+.alert-box{
+    background:#fff7ed;
+    border:1px solid #fed7aa;
+    color:#9a3412;
+    padding:14px;
+    border-radius:10px;
+    margin-bottom:20px;
+    display:none;
+}
+
+.alert-box.show{
+    display:block;
+}
+
+/* ================= DARK MODE ================= */
+
+body.dark{
+    --background:#0b1120;
+    --card:#111827;
+    --text:#f8fafc;
+    --muted:#94a3b8;
+    --border:#1f2937;
+}
+
+body.dark .navbar,
+body.dark .search,
+body.dark .toolbar,
+body.dark .select,
+body.dark .modal-box,
+body.dark .action-btn,
+body.dark .cancel-btn,
+body.dark .movement-btn{
+    background:#111827;
+    color:white;
+}
+
+body.dark .search input{
+    color:white;
+}
+
+body.dark th{
+    background:#0f172a;
+}
+
+body.dark .form-group input,
+body.dark .form-group select,
+body.dark .form-group textarea{
+    background:#0f172a;
+    color:white;
+}
+
+body.dark .detail-box{
+    background:#0f172a;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width:1100px){
+
+    .stats{
+        grid-template-columns:repeat(2,1fr);
+    }
+}
+
+@media(max-width:800px){
+
+    .sidebar{
+        left:-250px;
+    }
+
+    .sidebar.show{
+        left:0;
+    }
+
+    .main{
+        margin-left:0;
+    }
+
+    .menu-btn{
+        display:block;
+    }
+
+    .profile-info{
+        display:none;
+    }
+}
+
+@media(max-width:650px){
+
+    .content{
+        padding:18px;
+    }
+
+    .navbar{
+        padding:0 18px;
+    }
+
+    .search{
+        display:none;
+    }
+
+    .stats{
+        grid-template-columns:1fr;
+    }
+
+    .toolbar{
+        flex-direction:column;
+        align-items:stretch;
+    }
+
+    .filters{
+        flex-direction:column;
+    }
+
+    .page-header{
+        flex-direction:column;
+        align-items:flex-start;
+        gap:15px;
+    }
+
+    .form-grid{
+        grid-template-columns:1fr;
+    }
+
+    .form-group.full{
+        grid-column:auto;
+    }
+
+    .details-grid{
+        grid-template-columns:1fr;
+    }
+
+    .detail-box.full{
+        grid-column:auto;
+    }
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- ================= SIDEBAR ================= -->
+
+<aside class="sidebar" id="sidebar">
+
+```
+<div class="logo">
+
+    <div class="logo-icon">
+        🏨
+    </div>
+
+    <h2>
+        Hotel<span>Pro</span>
+    </h2>
+
+</div>
+
+
+<div class="menu-title">
+    Main Menu
+</div>
+
+
+<nav class="menu">
+
+    <a href="dashboard.html">
+        📊 Dashboard
+    </a>
+
+    <a href="rooms.html">
+        🛏️ Rooms
+    </a>
+
+    <a href="customers.html">
+        👥 Guests
+    </a>
+
+    <a href="bookings.html">
+        📅 Bookings
+    </a>
+
+    <a href="payments.html">
+        💳 Payments
+    </a>
+
+</nav>
+
+
+<div class="menu-title">
+    Management
+</div>
+
+
+<nav class="menu">
+
+    <a href="housekeeping.html">
+        🧹 Housekeeping
+    </a>
+
+    <a href="staff.html">
+        👨‍💼 Staff
+    </a>
+
+    <a href="inventory.html" class="active">
+        📦 Inventory
+    </a>
+
+    <a href="#">
+        📈 Reports
+    </a>
+
+    <a href="#">
+        ⚙️ Settings
+    </a>
+
+</nav>
+
+
+<div class="logout">
+
+    <nav class="menu">
+
+        <a href="#">
+            🚪 Logout
+        </a>
+
+    </nav>
+
+</div>
+```
+
+</aside>
+
+<!-- ================= MAIN ================= -->
+
+<main class="main">
+
+```
+<header class="navbar">
+
+    <div class="left-nav">
+
+        <button
+            class="menu-btn"
+            onclick="toggleSidebar()">
+
+            ☰
+
+        </button>
+
+
+        <div class="search">
+
+            🔎
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search inventory..."
+                onkeyup="searchInventory()">
+
+        </div>
+
+    </div>
+
+
+    <div class="right-nav">
+
+        <div
+            class="notification"
+            onclick="showNotifications()">
+
+            🔔
+
+            <span id="notificationCount">
+                0
+            </span>
+
+        </div>
+
+
+        <button
+            class="dark-btn"
+            onclick="toggleDarkMode()">
+
+            🌙
+
+        </button>
+
+
+        <div class="profile">
+
+            <div class="avatar">
+                AD
+            </div>
+
+            <div class="profile-info">
+
+                <strong>
+                    Admin
+                </strong>
+
+                <br>
+
+                <small style="color:#7b8498;">
+                    Administrator
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<!-- ================= CONTENT ================= -->
+
+<section class="content">
+
+
+    <div class="page-header">
+
+        <div>
+
+            <h1>
+                Inventory Management
+            </h1>
+
+            <p>
+                Manage hotel products, stock, suppliers and inventory movements.
+            </p>
+
+        </div>
+
+
+        <button
+            class="primary-btn"
+            onclick="openAddProduct()">
+
+            ＋ Add Product
+
+        </button>
+
+    </div>
+
+
+    <!-- LOW STOCK ALERT -->
+
+    <div
+        class="alert-box"
+        id="lowStockAlert">
+
+        🚨 <strong>Low Stock Alert:</strong>
+
+        <span id="lowStockMessage"></span>
+
+    </div>
+
+
+    <!-- ================= STATISTICS ================= -->
+
+    <div class="stats">
+
+
+        <div class="stat-card">
+
+            <div>
+
+                <div class="stat-title">
+                    Total Products
+                </div>
+
+                <div
+                    class="stat-number"
+                    id="totalProducts">
+
+                    0
+
+                </div>
+
+            </div>
+
+            <div class="stat-icon">
+                📦
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div>
+
+                <div class="stat-title">
+                    Total Stock Units
+                </div>
+
+                <div
+                    class="stat-number"
+                    id="totalUnits">
+
+                    0
+
+                </div>
+
+            </div>
+
+            <div class="stat-icon">
+                🧮
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div>
+
+                <div class="stat-title">
+                    Low Stock
+                </div>
+
+                <div
+                    class="stat-number"
+                    id="lowStock">
+
+                    0
+
+                </div>
+
+            </div>
+
+            <div class="stat-icon">
+                ⚠️
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div>
+
+                <div class="stat-title">
+                    Inventory Value
+                </div>
+
+                <div
+                    class="stat-number"
+                    id="inventoryValue">
+
+                    0 RWF
+
+                </div>
+
+            </div>
+
+            <div class="stat-icon">
+                💰
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= TOOLBAR ================= -->
+
+    <div class="toolbar">
+
+        <strong>
+            Inventory Directory
+        </strong>
+
+
+        <div class="filters">
+
+
+            <select
+                class="select"
+                id="categoryFilter"
+                onchange="filterInventory()">
+
+                <option value="all">
+                    All Categories
+                </option>
+
+                <option>
+                    Food & Beverage
+                </option>
+
+                <option>
+                    Housekeeping
+                </option>
+
+                <option>
+                    Bathroom
+                </option>
+
+                <option>
+                    Office
+                </option>
+
+                <option>
+                    Maintenance
+                </option>
+
+                <option>
+                    Minibar
+                </option>
+
+            </select>
+
+
+            <select
+                class="select"
+                id="stockFilter"
+                onchange="filterInventory()">
+
+                <option value="all">
+                    All Stock
+                </option>
+
+                <option value="in">
+                    In Stock
+                </option>
+
+                <option value="low">
+                    Low Stock
+                </option>
+
+                <option value="out">
+                    Out of Stock
+                </option>
+
+            </select>
+
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= TABLE ================= -->
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>
+                        Product
+                    </th>
+
+                    <th>
+                        Category
+                    </th>
+
+                    <th>
+                        Supplier
+                    </th>
+
+                    <th>
+                        Unit
+                    </th>
+
+                    <th>
+                        Stock
+                    </th>
+
+                    <th>
+                        Reorder Level
+                    </th>
+
+                    <th>
+                        Unit Cost
+                    </th>
+
+                    <th>
+                        Total Value
+                    </th>
+
+                    <th>
+                        Status
+                    </th>
+
+                    <th>
+                        Actions
+                    </th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody id="inventoryTable"></tbody>
+
+        </table>
+
+    </div>
+
+</section>
+```
+
+</main>
+
+<!-- ================= ADD PRODUCT MODAL ================= -->
+
+<div
+    class="modal"
+    id="productModal">
+
+```
+<div class="modal-box">
+
+
+    <div class="modal-header">
+
+        <h2 id="productModalTitle">
+            Add New Product
+        </h2>
+
+        <button
+            class="close"
+            onclick="closeProductModal()">
+
+            ×
+
+        </button>
+
+    </div>
+
+
+    <form
+        id="productForm"
+        onsubmit="saveProduct(event)">
+
+
+        <div class="form-grid">
+
+
+            <div class="form-group">
+
+                <label>
+                    Product Name
+                </label>
+
+                <input
+                    type="text"
+                    id="productName"
+                    placeholder="e.g. Mineral Water"
+                    required>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    Category
+                </label>
+
+                <select
+                    id="category"
+                    required>
+
+                    <option value="">
+                        Select Category
+                    </option>
+
+                    <option>
+                        Food & Beverage
+                    </option>
+
+                    <option>
+                        Housekeeping
+                    </option>
+
+                    <option>
+                        Bathroom
+                    </option>
+
+                    <option>
+                        Office
+                    </option>
+
+                    <option>
+                        Maintenance
+                    </option>
+
+                    <option>
+                        Minibar
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    Supplier
+                </label>
+
+                <input
+                    type="text"
+                    id="supplier"
+                    placeholder="Supplier name"
+                    required>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    Unit
+                </label>
+
+                <select
+                    id="unit"
+                    required>
+
+                    <option value="">
+                        Select Unit
+                    </option>
+
+                    <option>
+                        Piece
+                    </option>
+
+                    <option>
+                        Box
+                    </option>
+
+                    <option>
+                        Bottle
+                    </option>
+
+                    <option>
+                        Kg
+                    </option>
+
+                    <option>
+                        Liter
+                    </option>
+
+                    <option>
+                        Pack
+                    </option>
+
+                    <option>
+                        Carton
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    Current Stock
+                </label>
+
+                <input
+                    type="number"
+                    id="stock"
+                    min="0"
+                    required>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    Reorder Level
+                </label>
+
+                <input
+                    type="number"
+                    id="reorderLevel"
+                    min="0"
+                    required>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    Unit Cost (RWF)
+                </label>
+
+                <input
+                    type="number"
+                    id="unitCost"
+                    min="0"
+                    required>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    Selling Price (RWF)
+                </label>
+
+                <input
+                    type="number"
+                    id="sellingPrice"
+                    min="0">
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    Storage Location
+                </label>
+
+                <input
+                    type="text"
+                    id="location"
+                    placeholder="e.g. Main Store">
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    Expiry Date
+                </label>
+
+                <input
+                    type="date"
+                    id="expiryDate">
+
+            </div>
+
+
+            <div class="form-group full">
+
+                <label>
+                    Description / Notes
+                </label>
+
+                <textarea
+                    id="description"
+                    placeholder="Additional product information..."></textarea>
+
+            </div>
+
+
+        </div>
+
+
+        <div class="modal-footer">
+
+            <button
+                type="button"
+                class="cancel-btn"
+                onclick="closeProductModal()">
+
+                Cancel
+
+            </button>
+
+
+            <button
+                type="submit"
+                class="primary-btn">
+
+                Save Product
+
+            </button>
+
+        </div>
+
+
+    </form>
+
+</div>
+```
+
+</div>
+
+<!-- ================= STOCK MOVEMENT MODAL ================= -->
+
+<div
+    class="modal"
+    id="movementModal">
+
+```
+<div class="modal-box">
+
+
+    <div class="modal-header">
+
+        <h2>
+            Stock Movement
+        </h2>
+
+        <button
+            class="close"
+            onclick="closeMovementModal()">
+
+            ×
+
+        </button>
+
+    </div>
+
+
+    <div class="movement-type">
+
+        <button
+            id="stockInBtn"
+            class="movement-btn selected-in"
+            onclick="setMovementType('in')">
+
+            ➕ Stock In
+
+        </button>
+
+
+        <button
+            id="stockOutBtn"
+            class="movement-btn"
+            onclick="setMovementType('out')">
+
+            ➖ Stock Out
+
+        </button>
+
+    </div>
+
+
+    <div class="form-grid">
+
+
+        <div class="form-group full">
+
+            <label>
+                Product
+            </label>
+
+            <input
+                type="text"
+                id="movementProduct"
+                readonly>
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label>
+                Quantity
+            </label>
+
+            <input
+                type="number"
+                id="movementQuantity"
+                min="1"
+                required>
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label>
+                Reference
+            </label>
+
+            <input
+                type="text"
+                id="movementReference"
+                placeholder="Invoice / Order / Usage">
+
+        </div>
+
+
+        <div class="form-group full">
+
+            <label>
+                Reason / Notes
+            </label>
+
+            <textarea
+                id="movementNotes"
+                placeholder="Why is stock moving?"></textarea>
+
+        </div>
+
+
+    </div>
+
+
+    <div class="modal-footer">
+
+        <button
+            class="cancel-btn"
+            onclick="closeMovementModal()">
+
+            Cancel
+
+        </button>
+
+
+        <button
+            class="primary-btn"
+            onclick="processMovement()">
+
+            Confirm Movement
+
+        </button>
+
+    </div>
+
+</div>
+```
+
+</div>
+
+<!-- ================= VIEW PRODUCT MODAL ================= -->
+
+<div
+    class="modal"
+    id="viewModal">
+
+```
+<div class="modal-box">
+
+
+    <div class="modal-header">
+
+        <h2>
+            Product Details
+        </h2>
+
+        <button
+            class="close"
+            onclick="closeViewModal()">
+
+            ×
+
+        </button>
+
+    </div>
+
+
+    <div id="productDetails"></div>
+
+
+</div>
+```
+
+</div>
+
+<script>
+
+/* =========================================================
+   INVENTORY DATA
+========================================================= */
+
+let products = [
+
+    {
+        id:"PR-1001",
+        name:"Mineral Water",
+        category:"Food & Beverage",
+        supplier:"Inyange",
+        unit:"Bottle",
+        stock:240,
+        reorderLevel:50,
+        unitCost:300,
+        sellingPrice:800,
+        location:"Main Store",
+        expiryDate:"2027-02-10",
+        description:"500ml bottled mineral water."
+    },
+
+    {
+        id:"PR-1002",
+        name:"Bath Soap",
+        category:"Bathroom",
+        supplier:"Hotel Supplies Ltd",
+        unit:"Piece",
+        stock:85,
+        reorderLevel:30,
+        unitCost:700,
+        sellingPrice:1500,
+        location:"Housekeeping Store",
+        expiryDate:"",
+        description:"Guest bathroom soap."
+    },
+
+    {
+        id:"PR-1003",
+        name:"Toilet Paper",
+        category:"Bathroom",
+        supplier:"Kigali Supplies",
+        unit:"Pack",
+        stock:18,
+        reorderLevel:25,
+        unitCost:2500,
+        sellingPrice:4000,
+        location:"Housekeeping Store",
+        expiryDate:"",
+        description:"Premium toilet paper."
+    },
+
+    {
+        id:"PR-1004",
+        name:"Laundry Detergent",
+        category:"Housekeeping",
+        supplier:"Clean Rwanda",
+        unit:"Kg",
+        stock:65,
+        reorderLevel:20,
+        unitCost:3200,
+        sellingPrice:5000,
+        location:"Laundry Room",
+        expiryDate:"2027-06-20",
+        description:"Professional laundry detergent."
+    },
+
+    {
+        id:"PR-1005",
+        name:"Coffee Beans",
+        category:"Food & Beverage",
+        supplier:"Rwanda Coffee Co.",
+        unit:"Kg",
+        stock:12,
+        reorderLevel:15,
+        unitCost:8500,
+        sellingPrice:12000,
+        location:"Kitchen Store",
+        expiryDate:"2027-01-15",
+        description:"Premium Rwanda coffee beans."
+    },
+
+    {
+        id:"PR-1006",
+        name:"Shampoo",
+        category:"Bathroom",
+        supplier:"Hotel Supplies Ltd",
+        unit:"Bottle",
+        stock:0,
+        reorderLevel:20,
+        unitCost:1800,
+        sellingPrice:3000,
+        location:"Housekeeping Store",
+        expiryDate:"2028-03-01",
+        description:"Guest bathroom shampoo."
+    },
+
+    {
+        id:"PR-1007",
+        name:"Printer Paper",
+        category:"Office",
+        supplier:"Office World",
+        unit:"Pack",
+        stock:45,
+        reorderLevel:10,
+        unitCost:4500,
+        sellingPrice:6000,
+        location:"Admin Office",
+        expiryDate:"",
+        description:"A4 office printing paper."
+    },
+
+    {
+        id:"PR-1008",
+        name:"Cooking Oil",
+        category:"Food & Beverage",
+        supplier:"Mills Rwanda",
+        unit:"Liter",
+        stock:35,
+        reorderLevel:10,
+        unitCost:2500,
+        sellingPrice:3500,
+        location:"Kitchen Store",
+        expiryDate:"2027-09-10",
+        description:"Cooking oil for kitchen."
+    },
+
+    {
+        id:"PR-1009",
+        name:"Light Bulb",
+        category:"Maintenance",
+        supplier:"Electrical Rwanda",
+        unit:"Piece",
+        stock:8,
+        reorderLevel:10,
+        unitCost:2200,
+        sellingPrice:3500,
+        location:"Maintenance Store",
+        expiryDate:"",
+        description:"LED hotel light bulb."
+    },
+
+    {
+        id:"PR-1010",
+        name:"Soft Drink",
+        category:"Minibar",
+        supplier:"Coca Cola Rwanda",
+        unit:"Bottle",
+        stock:96,
+        reorderLevel:25,
+        unitCost:700,
+        sellingPrice:1500,
+        location:"Minibar Store",
+        expiryDate:"2027-04-18",
+        description:"Soft drinks for guest minibar."
+    }
+
+];
+
+
+let editingProductId=null;
+
+let movementProductId=null;
+
+let movementType="in";
+
+
+/* =========================================================
+   DISPLAY INVENTORY
+========================================================= */
+
+function displayInventory(data=products){
+
+    const table=
+        document.getElementById("inventoryTable");
+
+    table.innerHTML="";
+
+
+    if(data.length===0){
+
+        table.innerHTML=`
+
+            <tr>
+
+                <td
+                    colspan="10"
+                    style="
+                    text-align:center;
+                    padding:40px;
+                    color:#7b8498;
+                    ">
+
+                    <h3>
+                        No products found
+                    </h3>
+
+                    <p style="margin-top:8px;">
+                        Try another search or filter.
+                    </p>
+
+                </td>
+
+            </tr>
+
+        `;
+
+        return;
+
+    }
+
+
+    data.forEach(product=>{
+
+        const totalValue=
+            product.stock*
+            product.unitCost;
+
+
+        let status="In Stock";
+
+        let statusClass="in-stock";
+
+        let stockClass="good";
+
+
+        if(product.stock===0){
+
+            status="Out of Stock";
+
+            statusClass="out-stock";
+
+            stockClass="out";
+
+        }
+
+        else if(
+            product.stock<=
+            product.reorderLevel
+        ){
+
+            status="Low Stock";
+
+            statusClass="low-stock";
+
+            stockClass="low";
+
+        }
+
+
+        table.innerHTML+=`
+
+            <tr>
+
+                <td>
+
+                    <div class="product-info">
+
+                        <div class="product-icon">
+                            📦
+                        </div>
+
+                        <div>
+
+                            <div class="product-name">
+                                ${product.name}
+                            </div>
+
+                            <div class="product-code">
+                                ${product.id}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </td>
+
+
+                <td>
+                    ${product.category}
+                </td>
+
+
+                <td>
+                    ${product.supplier}
+                </td>
+
+
+                <td>
+                    ${product.unit}
+                </td>
+
+
+                <td>
+
+                    <span
+                        class="stock ${stockClass}">
+
+                        ${product.stock}
+
+                    </span>
+
+                </td>
+
+
+                <td>
+                    ${product.reorderLevel}
+                </td>
+
+
+                <td>
+                    ${formatMoney(product.unitCost)}
+                </td>
+
+
+                <td>
+                    ${formatMoney(totalValue)}
+                </td>
+
+
+                <td>
+
+                    <span
+                        class="status ${statusClass}">
+
+                        ${status}
+
+                    </span>
+
+                </td>
+
+
+                <td>
+
+                    <div class="actions">
+
+
+                        <button
+                            class="action-btn view-btn"
+                            onclick="viewProduct('${product.id}')"
+                            title="View">
+
+                            👁️
+
+                        </button>
+
+
+                        <button
+                            class="action-btn edit-btn"
+                            onclick="editProduct('${product.id}')"
+                            title="Edit">
+
+                            ✏️
+
+                        </button>
+
+
+                        <button
+                            class="action-btn stock-in-btn"
+                            onclick="openMovement('${product.id}','in')"
+                            title="Stock In">
+
+                            ➕
+
+                        </button>
+
+
+                        <button
+                            class="action-btn stock-out-btn"
+                            onclick="openMovement('${product.id}','out')"
+                            title="Stock Out">
+
+                            ➖
+
+                        </button>
+
+
+                    </div>
+
+                </td>
+
+            </tr>
+
+        `;
+
+    });
+
+}
+
+
+/* =========================================================
+   FORMAT MONEY
+========================================================= */
+
+function formatMoney(value){
+
+    return Number(value || 0)
+        .toLocaleString("en-US")
+        +" RWF";
+
+}
+
+
+/* =========================================================
+   STATISTICS
+========================================================= */
+
+function updateStatistics(){
+
+    const totalProducts=
+        products.length;
+
+
+    const totalUnits=
+        products.reduce(
+            (sum,p)=>sum+Number(p.stock),
+            0
+        );
+
+
+    const lowProducts=
+        products.filter(
+            p=>
+                p.stock>0 &&
+                p.stock<=p.reorderLevel
+        );
+
+
+    const outProducts=
+        products.filter(
+            p=>p.stock===0
+        );
+
+
+    const inventoryValue=
+        products.reduce(
+            (sum,p)=>
+                sum+
+                (
+                    Number(p.stock)*
+                    Number(p.unitCost)
+                ),
+            0
+        );
+
+
+    document.getElementById(
+        "totalProducts"
+    ).innerText=
+        totalProducts;
+
+
+    document.getElementById(
+        "totalUnits"
+    ).innerText=
+        totalUnits;
+
+
+    document.getElementById(
+        "lowStock"
+    ).innerText=
+        lowProducts.length+
+        outProducts.length;
+
+
+    document.getElementById(
+        "inventoryValue"
+    ).innerText=
+        formatMoney(inventoryValue);
+
+
+    updateLowStockAlert();
+
+
+    document.getElementById(
+        "notificationCount"
+    ).innerText=
+        lowProducts.length+
+        outProducts.length;
+
+}
+
+
+/* =========================================================
+   LOW STOCK ALERT
+========================================================= */
+
+function updateLowStockAlert(){
+
+    const alertBox=
+        document.getElementById(
+            "lowStockAlert"
+        );
+
+
+    const lowProducts=
+        products.filter(
+            p=>
+                p.stock<=
+                p.reorderLevel
+        );
+
+
+    if(lowProducts.length===0){
+
+        alertBox.classList.remove("show");
+
+        return;
+
+    }
+
+
+    const names=
+        lowProducts
+        .slice(0,4)
+        .map(p=>p.name)
+        .join(", ");
+
+
+    document.getElementById(
+        "lowStockMessage"
+    ).innerText=
+        names+
+        (
+            lowProducts.length>4
+            ? " and more need attention."
+            : " need attention."
+        );
+
+
+    alertBox.classList.add("show");
+
+}
+
+
+/* =========================================================
+   ADD PRODUCT
+========================================================= */
+
+function openAddProduct(){
+
+    editingProductId=null;
+
+
+    document.getElementById(
+        "productModalTitle"
+    ).innerText=
+        "Add New Product";
+
+
+    document.getElementById(
+        "productForm"
+    ).reset();
+
+
+    document.getElementById(
+        "productModal"
+    ).classList.add("show");
+
+}
+
+
+/* =========================================================
+   CLOSE PRODUCT MODAL
+========================================================= */
+
+function closeProductModal(){
+
+    document.getElementById(
+        "productModal"
+    ).classList.remove("show");
+
+}
+
+
+/* =========================================================
+   SAVE PRODUCT
+========================================================= */
+
+function saveProduct(event){
+
+    event.preventDefault();
+
+
+    const product={
+
+        id:
+            editingProductId ||
+            generateProductID(),
+
+        name:
+            document.getElementById(
+                "productName"
+            ).value.trim(),
+
+        category:
+            document.getElementById(
+                "category"
+            ).value,
+
+        supplier:
+            document.getElementById(
+                "supplier"
+            ).value.trim(),
+
+        unit:
+            document.getElementById(
+                "unit"
+            ).value,
+
+        stock:
+            Number(
+                document.getElementById(
+                    "stock"
+                ).value
+            ),
+
+        reorderLevel:
+            Number(
+                document.getElementById(
+                    "reorderLevel"
+                ).value
+            ),
+
+        unitCost:
+            Number(
+                document.getElementById(
+                    "unitCost"
+                ).value
+            ),
+
+        sellingPrice:
+            Number(
+                document.getElementById(
+                    "sellingPrice"
+                ).value || 0
+            ),
+
+        location:
+            document.getElementById(
+                "location"
+            ).value.trim(),
+
+        expiryDate:
+            document.getElementById(
+                "expiryDate"
+            ).value,
+
+        description:
+            document.getElementById(
+                "description"
+            ).value.trim()
+
+    };
+
+
+    if(editingProductId){
+
+        const index=
+            products.findIndex(
+                p=>
+                    p.id===
+                    editingProductId
+            );
+
+
+        products[index]=product;
+
+
+        alert(
+            "Product updated successfully!"
+        );
+
+    }
+
+    else{
+
+        products.push(product);
+
+
+        alert(
+            "Product added successfully!"
+        );
+
+    }
+
+
+    displayInventory();
+
+    updateStatistics();
+
+    closeProductModal();
+
+}
+
+
+/* =========================================================
+   GENERATE PRODUCT ID
+========================================================= */
+
+function generateProductID(){
+
+    return "PR-"+(
+        1001+
+        products.length
+    );
+
+}
+
+
+/* =========================================================
+   EDIT PRODUCT
+========================================================= */
+
+function editProduct(id){
+
+    const product=
+        products.find(
+            p=>p.id===id
+        );
+
+
+    if(!product) return;
+
+
+    editingProductId=id;
+
+
+    document.getElementById(
+        "productModalTitle"
+    ).innerText=
+        "Edit Product";
+
+
+    document.getElementById(
+        "productName"
+    ).value=
+        product.name;
+
+
+    document.getElementById(
+        "category"
+    ).value=
+        product.category;
+
+
+    document.getElementById(
+        "supplier"
+    ).value=
+        product.supplier;
+
+
+    document.getElementById(
+        "unit"
+    ).value=
+        product.unit;
+
+
+    document.getElementById(
+        "stock"
+    ).value=
+        product.stock;
+
+
+    document.getElementById(
+        "reorderLevel"
+    ).value=
+        product.reorderLevel;
+
+
+    document.getElementById(
+        "unitCost"
+    ).value=
+        product.unitCost;
+
+
+    document.getElementById(
+        "sellingPrice"
+    ).value=
+        product.sellingPrice;
+
+
+    document.getElementById(
+        "location"
+    ).value=
+        product.location;
+
+
+    document.getElementById(
+        "expiryDate"
+    ).value=
+        product.expiryDate;
+
+
+    document.getElementById(
+        "description"
+    ).value=
+        product.description;
+
+
+    document.getElementById(
+        "productModal"
+    ).classList.add("show");
+
+}
+
+
+/* =========================================================
+   VIEW PRODUCT
+========================================================= */
+
+function viewProduct(id){
+
+    const product=
+        products.find(
+            p=>p.id===id
+        );
+
+
+    if(!product) return;
+
+
+    const totalValue=
+        product.stock*
+        product.unitCost;
+
+
+    let status="In Stock";
+
+
+    if(product.stock===0){
+
+        status="Out of Stock";
+
+    }
+
+    else if(
+        product.stock<=
+        product.reorderLevel
+    ){
+
+        status="Low Stock";
+
+    }
+
+
+    document.getElementById(
+        "productDetails"
+    ).innerHTML=`
+
+        <div style="
+            text-align:center;
+            margin-bottom:25px;
+        ">
+
+            <div style="
+                width:75px;
+                height:75px;
+                background:#eff6ff;
+                border-radius:15px;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                margin:auto;
+                font-size:30px;
+            ">
+
+                📦
+
+            </div>
+
+
+            <h2 style="margin-top:12px;">
+                ${product.name}
+            </h2>
+
+
+            <p style="
+                color:#7b8498;
+                margin-top:5px;
+            ">
+
+                ${product.id}
+
+            </p>
+
+        </div>
+
+
+        <div class="details-grid">
+
+
+            ${detailBox(
+                "Category",
+                product.category
+            )}
+
+
+            ${detailBox(
+                "Supplier",
+                product.supplier
+            )}
+
+
+            ${detailBox(
+                "Unit",
+                product.unit
+            )}
+
+
+            ${detailBox(
+                "Current Stock",
+                product.stock+
+                " "+
+                product.unit
+            )}
+
+
+            ${detailBox(
+                "Reorder Level",
+                product.reorderLevel+
+                " "+
+                product.unit
+            )}
+
+
+            ${detailBox(
+                "Unit Cost",
+                formatMoney(
+                    product.unitCost
+                )
+            )}
+
+
+            ${detailBox(
+                "Selling Price",
+                formatMoney(
+                    product.sellingPrice
+                )
+            )}
+
+
+            ${detailBox(
+                "Inventory Value",
+                formatMoney(
+                    totalValue
+                )
+            )}
+
+
+            ${detailBox(
+                "Storage Location",
+                product.location ||
+                "Not specified"
+            )}
+
+
+            ${detailBox(
+                "Expiry Date",
+                product.expiryDate ||
+                "No expiry date"
+            )}
+
+
+            ${detailBox(
+                "Status",
+                status
+            )}
+
+
+            <div class="detail-box full">
+
+                <small>
+                    Description
+                </small>
+
+                <strong>
+                    ${product.description ||
+                    "No description available."}
+                </strong>
+
+            </div>
+
+
+        </div>
+
+    `;
+
+
+    document.getElementById(
+        "viewModal"
+    ).classList.add("show");
+
+}
+
+
+/* =========================================================
+   DETAIL BOX
+========================================================= */
+
+function detailBox(label,value){
+
+    return `
+
+        <div class="detail-box">
+
+            <small>
+                ${label}
+            </small>
+
+            <strong>
+                ${value}
+            </strong>
+
+        </div>
+
+    `;
+
+}
+
+
+/* =========================================================
+   CLOSE VIEW
+========================================================= */
+
+function closeViewModal(){
+
+    document.getElementById(
+        "viewModal"
+    ).classList.remove("show");
+
+}
+
+
+/* =========================================================
+   STOCK MOVEMENT
+========================================================= */
+
+function openMovement(id,type="in"){
+
+    const product=
+        products.find(
+            p=>p.id===id
+        );
+
+
+    if(!product) return;
+
+
+    movementProductId=id;
+
+
+    document.getElementById(
+        "movementProduct"
+    ).value=
+        product.name+
+        " ("+
+        product.stock+
+        " "+
+        product.unit+
+        " currently)";
+
+
+    document.getElementById(
+        "movementQuantity"
+    ).value="";
+
+
+    document.getElementById(
+        "movementReference"
+    ).value="";
+
+
+    document.getElementById(
+        "movementNotes"
+    ).value="";
+
+
+    setMovementType(type);
+
+
+    document.getElementById(
+        "movementModal"
+    ).classList.add("show");
+
+}
+
+
+/* =========================================================
+   SET MOVEMENT TYPE
+========================================================= */
+
+function setMovementType(type){
+
+    movementType=type;
+
+
+    const inBtn=
+        document.getElementById(
+            "stockInBtn"
+        );
+
+
+    const outBtn=
+        document.getElementById(
+            "stockOutBtn"
+        );
+
+
+    inBtn.classList.remove(
+        "selected-in"
+    );
+
+
+    outBtn.classList.remove(
+        "selected-out"
+    );
+
+
+    if(type==="in"){
+
+        inBtn.classList.add(
+            "selected-in"
+        );
+
+    }
+
+    else{
+
+        outBtn.classList.add(
+            "selected-out"
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   PROCESS MOVEMENT
+========================================================= */
+
+function processMovement(){
+
+    const product=
+        products.find(
+            p=>
+                p.id===
+                movementProductId
+        );
+
+
+    if(!product) return;
+
+
+    const quantity=
+        Number(
+            document.getElementById(
+                "movementQuantity"
+            ).value
+        );
+
+
+    if(!quantity || quantity<=0){
+
+        alert(
+            "Please enter a valid quantity."
+        );
+
+        return;
+
+    }
+
+
+    if(
+        movementType==="out" &&
+        quantity>product.stock
+    ){
+
+        alert(
+            "Stock Out quantity cannot exceed current stock."
+        );
+
+        return;
+
+    }
+
+
+    if(movementType==="in"){
+
+        product.stock+=quantity;
+
+        alert(
+            quantity+
+            " "+
+            product.unit+
+            " added to stock successfully!"
+        );
+
+    }
+
+    else{
+
+        product.stock-=quantity;
+
+        alert(
+            quantity+
+            " "+
+            product.unit+
+            " removed from stock successfully!"
+        );
+
+    }
+
+
+    displayInventory();
+
+    updateStatistics();
+
+    closeMovementModal();
+
+}
+
+
+/* =========================================================
+   CLOSE MOVEMENT
+========================================================= */
+
+function closeMovementModal(){
+
+    document.getElementById(
+        "movementModal"
+    ).classList.remove("show");
+
+}
+
+
+/* =========================================================
+   SEARCH
+========================================================= */
+
+function searchInventory(){
+
+    const query=
+        document.getElementById(
+            "searchInput"
+        ).value
+        .toLowerCase();
+
+
+    const results=
+        products.filter(product=>{
+
+            return (
+
+                product.id
+                    .toLowerCase()
+                    .includes(query)
+
+                ||
+
+                product.name
+                    .toLowerCase()
+                    .includes(query)
+
+                ||
+
+                product.category
+                    .toLowerCase()
+                    .includes(query)
+
+                ||
+
+                product.supplier
+                    .toLowerCase()
+                    .includes(query)
+
+                ||
+
+                product.location
+                    .toLowerCase()
+                    .includes(query)
+
+            );
+
+        });
+
+
+    displayInventory(results);
+
+}
+
+
+/* =========================================================
+   FILTER
+========================================================= */
+
+function filterInventory(){
+
+    const category=
+        document.getElementById(
+            "categoryFilter"
+        ).value;
+
+
+    const stockFilter=
+        document.getElementById(
+            "stockFilter"
+        ).value;
+
+
+    const results=
+        products.filter(product=>{
+
+
+            const categoryMatch=
+                category==="all" ||
+                product.category===category;
+
+
+            let stockMatch=true;
+
+
+            if(stockFilter==="in"){
+
+                stockMatch=
+                    product.stock>
+                    product.reorderLevel;
+
+            }
+
+
+            if(stockFilter==="low"){
+
+                stockMatch=
+                    product.stock>0 &&
+                    product.stock<=
+                    product.reorderLevel;
+
+            }
+
+
+            if(stockFilter==="out"){
+
+                stockMatch=
+                    product.stock===0;
+
+            }
+
+
+            return(
+                categoryMatch &&
+                stockMatch
+            );
+
+        });
+
+
+    displayInventory(results);
+
+}
+
+
+/* =========================================================
+   SIDEBAR
+========================================================= */
+
+function toggleSidebar(){
+
+    document.getElementById(
+        "sidebar"
+    ).classList.toggle("show");
+
+}
+
+
+/* =========================================================
+   DARK MODE
+========================================================= */
+
+function toggleDarkMode(){
+
+    document.body
+        .classList
+        .toggle("dark");
+
+}
+
+
+/* =========================================================
+   NOTIFICATIONS
+========================================================= */
+
+function showNotifications(){
+
+    const alerts=
+        products.filter(
+            p=>
+                p.stock<=
+                p.reorderLevel
+        );
+
+
+    if(alerts.length===0){
+
+        alert(
+            "No inventory alerts. All products have sufficient stock."
+        );
+
+        return;
+
+    }
+
+
+    let message=
+        "Inventory Alerts:\n\n";
+
+
+    alerts.forEach(product=>{
+
+        if(product.stock===0){
+
+            message+=
+                "🔴 "+
+                product.name+
+                ": OUT OF STOCK\n";
+
+        }
+
+        else{
+
+            message+=
+                "🟠 "+
+                product.name+
+                ": Low stock ("+
+                product.stock+
+                " remaining)\n";
+
+        }
+
+    });
+
+
+    alert(message);
+
+}
+
+
+/* =========================================================
+   INITIALIZE
+========================================================= */
+
+displayInventory();
+
+updateStatistics();
+
+</script>
+
+</body>
+</html>

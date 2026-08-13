@@ -1,0 +1,3391 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>HotelPro - Guest Management</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+:root{
+    --primary:#2563eb;
+    --primary-dark:#1d4ed8;
+    --bg:#f5f7fb;
+    --card:#ffffff;
+    --text:#172033;
+    --muted:#7b8498;
+    --border:#e5e7eb;
+    --success:#16a34a;
+    --warning:#f59e0b;
+    --danger:#dc2626;
+    --sidebar:#0f172a;
+}
+
+body{
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+}
+
+/* ================= SIDEBAR ================= */
+
+.sidebar{
+    position:fixed;
+    left:0;
+    top:0;
+    width:250px;
+    height:100vh;
+    background:var(--sidebar);
+    color:white;
+    padding:22px 15px;
+    z-index:1000;
+    transition:.3s;
+}
+
+.logo{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:0 10px 30px;
+}
+
+.logo-icon{
+    width:40px;
+    height:40px;
+    background:var(--primary);
+    border-radius:10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:20px;
+}
+
+.logo h2{
+    font-size:19px;
+}
+
+.logo span{
+    color:#60a5fa;
+}
+
+.menu-title{
+    color:#64748b;
+    font-size:10px;
+    margin:18px 10px 8px;
+    text-transform:uppercase;
+}
+
+.menu a{
+    display:flex;
+    align-items:center;
+    gap:13px;
+    padding:12px;
+    margin:4px 0;
+    color:#cbd5e1;
+    text-decoration:none;
+    border-radius:9px;
+    transition:.2s;
+}
+
+.menu a:hover,
+.menu a.active{
+    background:#1e3a8a;
+    color:white;
+}
+
+.logout{
+    position:absolute;
+    bottom:20px;
+    left:15px;
+    right:15px;
+}
+
+/* ================= MAIN ================= */
+
+.main{
+    margin-left:250px;
+    min-height:100vh;
+}
+
+/* ================= NAVBAR ================= */
+
+.navbar{
+    height:72px;
+    background:white;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:0 30px;
+}
+
+.left-nav{
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.menu-btn{
+    display:none;
+    border:none;
+    background:none;
+    font-size:23px;
+    cursor:pointer;
+}
+
+.search{
+    width:350px;
+    background:#f8fafc;
+    border:1px solid var(--border);
+    padding:10px 14px;
+    border-radius:9px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+.search input{
+    width:100%;
+    border:none;
+    outline:none;
+    background:transparent;
+    color:var(--text);
+}
+
+.right-nav{
+    display:flex;
+    align-items:center;
+    gap:20px;
+}
+
+.notification{
+    position:relative;
+    cursor:pointer;
+    font-size:20px;
+}
+
+.notification span{
+    position:absolute;
+    top:-7px;
+    right:-7px;
+    width:16px;
+    height:16px;
+    border-radius:50%;
+    background:red;
+    color:white;
+    font-size:9px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.icon-btn{
+    border:none;
+    background:none;
+    font-size:20px;
+    cursor:pointer;
+}
+
+.avatar{
+    width:38px;
+    height:38px;
+    background:#dbeafe;
+    color:#1d4ed8;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:bold;
+}
+
+.profile{
+    display:flex;
+    align-items:center;
+    gap:9px;
+}
+
+/* ================= CONTENT ================= */
+
+.content{
+    padding:30px;
+}
+
+.page-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+}
+
+.page-header h1{
+    font-size:27px;
+}
+
+.page-header p{
+    color:var(--muted);
+    margin-top:5px;
+}
+
+.primary-btn{
+    background:var(--primary);
+    color:white;
+    border:none;
+    padding:12px 18px;
+    border-radius:8px;
+    cursor:pointer;
+    transition:.2s;
+    font-weight:600;
+}
+
+.primary-btn:hover{
+    background:var(--primary-dark);
+}
+
+/* ================= STATS ================= */
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:18px;
+    margin-bottom:25px;
+}
+
+.stat-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.stat-title{
+    color:var(--muted);
+    font-size:13px;
+}
+
+.stat-number{
+    font-size:25px;
+    font-weight:bold;
+    margin-top:7px;
+}
+
+.stat-icon{
+    width:45px;
+    height:45px;
+    border-radius:11px;
+    background:#eff6ff;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:20px;
+}
+
+/* ================= TOOLBAR ================= */
+
+.toolbar{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:17px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    margin-bottom:20px;
+}
+
+.filters{
+    display:flex;
+    gap:10px;
+}
+
+.select{
+    padding:10px 13px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    background:white;
+    outline:none;
+    color:var(--text);
+}
+
+/* ================= TABLE ================= */
+
+.table-container{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    overflow:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:950px;
+}
+
+th,
+td{
+    padding:15px;
+    text-align:left;
+    border-bottom:1px solid var(--border);
+    font-size:13px;
+}
+
+th{
+    color:var(--muted);
+    font-size:11px;
+    text-transform:uppercase;
+    background:#f8fafc;
+}
+
+tbody tr:hover{
+    background:#f8fafc;
+}
+
+.guest-info{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.guest-avatar{
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    background:#e0e7ff;
+    color:#3730a3;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-weight:bold;
+    flex-shrink:0;
+}
+
+.guest-name{
+    font-weight:bold;
+}
+
+.guest-email{
+    font-size:11px;
+    color:var(--muted);
+    margin-top:3px;
+}
+
+.status{
+    display:inline-block;
+    padding:5px 10px;
+    border-radius:20px;
+    font-size:10px;
+    font-weight:bold;
+}
+
+.status-active{
+    background:#dcfce7;
+    color:#15803d;
+}
+
+.status-reserved{
+    background:#fef3c7;
+    color:#b45309;
+}
+
+.status-completed{
+    background:#e0e7ff;
+    color:#3730a3;
+}
+
+.status-cancelled{
+    background:#fee2e2;
+    color:#b91c1c;
+}
+
+.actions{
+    display:flex;
+    gap:6px;
+}
+
+.action-btn{
+    border:1px solid var(--border);
+    background:white;
+    padding:7px 9px;
+    border-radius:6px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.action-btn:hover{
+    transform:translateY(-1px);
+}
+
+.view-btn{
+    color:var(--primary);
+}
+
+.edit-btn{
+    color:#7c3aed;
+}
+
+.delete-btn{
+    color:var(--danger);
+}
+
+/* ================= EMPTY / LOADING ================= */
+
+.state-row{
+    text-align:center;
+    padding:50px 20px !important;
+    color:var(--muted);
+}
+
+.spinner{
+    width:28px;
+    height:28px;
+    border:3px solid #dbeafe;
+    border-top-color:var(--primary);
+    border-radius:50%;
+    animation:spin .8s linear infinite;
+    margin:0 auto 12px;
+}
+
+@keyframes spin{
+    to{
+        transform:rotate(360deg);
+    }
+}
+
+/* ================= PAGINATION ================= */
+
+.pagination{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 5px 0;
+    color:var(--muted);
+    font-size:13px;
+}
+
+.page-buttons{
+    display:flex;
+    gap:6px;
+}
+
+.page-btn{
+    border:1px solid var(--border);
+    background:white;
+    padding:7px 11px;
+    border-radius:7px;
+    cursor:pointer;
+}
+
+.page-btn:hover{
+    background:#eff6ff;
+}
+
+.page-btn.active{
+    background:var(--primary);
+    color:white;
+    border-color:var(--primary);
+}
+
+.page-btn:disabled{
+    opacity:.5;
+    cursor:not-allowed;
+}
+
+/* ================= MODALS ================= */
+
+.modal{
+    position:fixed;
+    inset:0;
+    background:rgba(15,23,42,.65);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+    z-index:2000;
+}
+
+.modal.show{
+    display:flex;
+}
+
+.modal-box{
+    width:650px;
+    max-width:100%;
+    max-height:90vh;
+    overflow:auto;
+    background:white;
+    border-radius:14px;
+    padding:25px;
+    box-shadow:0 20px 50px rgba(0,0,0,.2);
+}
+
+.modal-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:22px;
+}
+
+.close{
+    border:none;
+    background:none;
+    font-size:25px;
+    cursor:pointer;
+    color:#64748b;
+}
+
+.form-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+}
+
+.form-group{
+    margin-bottom:5px;
+}
+
+.form-group.full{
+    grid-column:1/-1;
+}
+
+.form-group label{
+    display:block;
+    font-size:13px;
+    font-weight:bold;
+    margin-bottom:6px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea{
+    width:100%;
+    padding:11px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    outline:none;
+    background:white;
+    color:var(--text);
+}
+
+.form-group textarea{
+    resize:vertical;
+    min-height:80px;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus{
+    border-color:var(--primary);
+    box-shadow:0 0 0 3px rgba(37,99,235,.08);
+}
+
+.modal-footer{
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    margin-top:20px;
+}
+
+.cancel-btn{
+    border:1px solid var(--border);
+    background:white;
+    padding:11px 17px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+/* ================= PROFILE ================= */
+
+.profile-card{
+    text-align:center;
+}
+
+.big-avatar{
+    width:90px;
+    height:90px;
+    border-radius:50%;
+    background:#dbeafe;
+    color:#1d4ed8;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:30px;
+    font-weight:bold;
+    margin:0 auto 15px;
+}
+
+.profile-card h2{
+    margin-bottom:5px;
+}
+
+.profile-card > p{
+    color:var(--muted);
+    font-size:13px;
+}
+
+.profile-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-top:25px;
+}
+
+.profile-item{
+    background:#f8fafc;
+    padding:13px;
+    border-radius:8px;
+    text-align:left;
+}
+
+.profile-item small{
+    display:block;
+    color:var(--muted);
+    margin-bottom:5px;
+}
+
+.profile-item strong{
+    word-break:break-word;
+}
+
+/* ================= TOAST ================= */
+
+.toast{
+    position:fixed;
+    right:25px;
+    bottom:25px;
+    min-width:280px;
+    max-width:420px;
+    background:#0f172a;
+    color:white;
+    padding:15px 18px;
+    border-radius:10px;
+    box-shadow:0 10px 30px rgba(0,0,0,.2);
+    display:none;
+    z-index:5000;
+}
+
+.toast.show{
+    display:block;
+    animation:toastIn .25s ease;
+}
+
+.toast.success{
+    border-left:4px solid var(--success);
+}
+
+.toast.error{
+    border-left:4px solid var(--danger);
+}
+
+@keyframes toastIn{
+    from{
+        opacity:0;
+        transform:translateY(10px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+/* ================= DARK MODE ================= */
+
+.dark{
+    --bg:#0b1120;
+    --card:#111827;
+    --text:#f8fafc;
+    --muted:#94a3b8;
+    --border:#1f2937;
+}
+
+.dark .navbar,
+.dark .search,
+.dark .toolbar,
+.dark .select,
+.dark .modal-box,
+.dark .action-btn,
+.dark .cancel-btn,
+.dark .page-btn,
+.dark .form-group input,
+.dark .form-group select,
+.dark .form-group textarea{
+    background:#111827;
+    color:white;
+}
+
+.dark .search input{
+    color:white;
+}
+
+.dark th{
+    background:#0f172a;
+}
+
+.dark tbody tr:hover{
+    background:#0f172a;
+}
+
+.dark .profile-item{
+    background:#0f172a;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width:1100px){
+    .stats{
+        grid-template-columns:repeat(2,1fr);
+    }
+}
+
+@media(max-width:800px){
+    .sidebar{
+        left:-250px;
+    }
+
+    .sidebar.show{
+        left:0;
+    }
+
+    .main{
+        margin-left:0;
+    }
+
+    .menu-btn{
+        display:block;
+    }
+
+    .profile-info{
+        display:none;
+    }
+}
+
+@media(max-width:650px){
+    .content{
+        padding:18px;
+    }
+
+    .navbar{
+        padding:0 18px;
+    }
+
+    .search{
+        display:none;
+    }
+
+    .stats{
+        grid-template-columns:1fr;
+    }
+
+    .toolbar{
+        flex-direction:column;
+        align-items:stretch;
+    }
+
+    .filters{
+        flex-direction:column;
+    }
+
+    .page-header{
+        flex-direction:column;
+        align-items:flex-start;
+        gap:15px;
+    }
+
+    .form-grid{
+        grid-template-columns:1fr;
+    }
+
+    .form-group.full{
+        grid-column:auto;
+    }
+
+    .profile-grid{
+        grid-template-columns:1fr;
+    }
+
+    .pagination{
+        flex-direction:column;
+        gap:12px;
+        align-items:flex-start;
+    }
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- ================= SIDEBAR ================= -->
+
+<aside class="sidebar" id="sidebar">
+
+```
+<div class="logo">
+    <div class="logo-icon">🏨</div>
+    <h2>Hotel<span>Pro</span></h2>
+</div>
+
+<div class="menu-title">MAIN MENU</div>
+
+<nav class="menu">
+
+    <a href="dashboard.html">
+        📊 Dashboard
+    </a>
+
+    <a href="rooms.html">
+        🛏️ Rooms
+    </a>
+
+    <a href="customer.html" class="active">
+        👥 Guests
+    </a>
+
+    <a href="bookings.html">
+        📅 Bookings
+    </a>
+
+    <a href="payments.html">
+        💳 Payments
+    </a>
+
+    <div class="menu-title">MANAGEMENT</div>
+
+    <a href="housekeeping.html">
+        🧹 Housekeeping
+    </a>
+
+    <a href="staff.html">
+        👨‍💼 Staff
+    </a>
+
+    <a href="reports.html">
+        📈 Reports
+    </a>
+
+    <a href="settings.html">
+        ⚙️ Settings
+    </a>
+
+</nav>
+
+<div class="logout">
+    <a href="#" id="logoutBtn" class="menu">
+        🚪 Logout
+    </a>
+</div>
+```
+
+</aside>
+
+<!-- ================= MAIN ================= -->
+
+<main class="main">
+
+<header class="navbar">
+
+```
+<div class="left-nav">
+
+    <button class="menu-btn" onclick="toggleSidebar()">
+        ☰
+    </button>
+
+    <div class="search">
+        🔎
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search guest..."
+            autocomplete="off">
+    </div>
+
+</div>
+
+<div class="right-nav">
+
+    <div class="notification" onclick="showNotifications()">
+        🔔
+        <span>!</span>
+    </div>
+
+    <button
+        class="icon-btn"
+        onclick="toggleDarkMode()"
+        title="Toggle dark mode">
+        🌙
+    </button>
+
+    <div class="profile">
+
+        <div class="avatar" id="userAvatar">
+            AD
+        </div>
+
+        <div class="profile-info">
+            <strong id="userName">Admin</strong>
+            <br>
+            <small style="color:#7b8498;" id="userRole">
+                Administrator
+            </small>
+        </div>
+
+    </div>
+
+</div>
+```
+
+</header>
+
+<!-- ================= CONTENT ================= -->
+
+<section class="content">
+
+```
+<div class="page-header">
+
+    <div>
+        <h1>Guest Management</h1>
+
+        <p>
+            Manage guest profiles and customer information.
+        </p>
+    </div>
+
+    <button
+        class="primary-btn"
+        onclick="openAddGuest()">
+        ＋ Add New Guest
+    </button>
+
+</div>
+
+<!-- ================= STATS ================= -->
+
+<div class="stats">
+
+    <div class="stat-card">
+
+        <div>
+            <div class="stat-title">
+                Total Guests
+            </div>
+
+            <div
+                class="stat-number"
+                id="totalGuests">
+                0
+            </div>
+        </div>
+
+        <div class="stat-icon">
+            👥
+        </div>
+
+    </div>
+
+    <div class="stat-card">
+
+        <div>
+            <div class="stat-title">
+                Active
+            </div>
+
+            <div
+                class="stat-number"
+                id="activeGuests">
+                0
+            </div>
+        </div>
+
+        <div class="stat-icon">
+            🏨
+        </div>
+
+    </div>
+
+    <div class="stat-card">
+
+        <div>
+            <div class="stat-title">
+                Reserved
+            </div>
+
+            <div
+                class="stat-number"
+                id="reservedGuests">
+                0
+            </div>
+        </div>
+
+        <div class="stat-icon">
+            📅
+        </div>
+
+    </div>
+
+    <div class="stat-card">
+
+        <div>
+            <div class="stat-title">
+                Completed
+            </div>
+
+            <div
+                class="stat-number"
+                id="completedGuests">
+                0
+            </div>
+        </div>
+
+        <div class="stat-icon">
+            ✅
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================= TOOLBAR ================= -->
+
+<div class="toolbar">
+
+    <strong>
+        Guest List
+    </strong>
+
+    <div class="filters">
+
+        <select
+            class="select"
+            id="statusFilter">
+
+            <option value="all">
+                All Status
+            </option>
+
+            <option value="active">
+                Active
+            </option>
+
+            <option value="reserved">
+                Reserved
+            </option>
+
+            <option value="completed">
+                Completed
+            </option>
+
+            <option value="cancelled">
+                Cancelled
+            </option>
+
+        </select>
+
+        <select
+            class="select"
+            id="genderFilter">
+
+            <option value="all">
+                All Genders
+            </option>
+
+            <option value="Male">
+                Male
+            </option>
+
+            <option value="Female">
+                Female
+            </option>
+
+            <option value="Other">
+                Other
+            </option>
+
+        </select>
+
+    </div>
+
+</div>
+
+<!-- ================= TABLE ================= -->
+
+<div class="table-container">
+
+    <table>
+
+        <thead>
+
+            <tr>
+
+                <th>Guest</th>
+
+                <th>Phone</th>
+
+                <th>ID / Passport</th>
+
+                <th>Gender</th>
+
+                <th>Nationality</th>
+
+                <th>Status</th>
+
+                <th>Actions</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody id="guestTable">
+
+            <tr>
+                <td colspan="7" class="state-row">
+                    <div class="spinner"></div>
+                    Loading guests...
+                </td>
+            </tr>
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<div class="pagination">
+
+    <div id="paginationInfo">
+        Loading...
+    </div>
+
+    <div
+        class="page-buttons"
+        id="pageButtons">
+    </div>
+
+</div>
+```
+
+</section>
+
+</main>
+
+<!-- ================= ADD / EDIT MODAL ================= -->
+
+<div
+    class="modal"
+    id="guestModal">
+
+```
+<div class="modal-box">
+
+    <div class="modal-header">
+
+        <h2 id="modalTitle">
+            Add New Guest
+        </h2>
+
+        <button
+            class="close"
+            onclick="closeGuestModal()">
+            ×
+        </button>
+
+    </div>
+
+    <form id="guestForm">
+
+        <div class="form-grid">
+
+            <div class="form-group">
+
+                <label>
+                    First Name *
+                </label>
+
+                <input
+                    type="text"
+                    id="firstName"
+                    maxlength="100"
+                    placeholder="First name"
+                    required>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>
+                    Last Name *
+                </label>
+
+                <input
+                    type="text"
+                    id="lastName"
+                    maxlength="100"
+                    placeholder="Last name"
+                    required>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>
+                    Email
+                </label>
+
+                <input
+                    type="email"
+                    id="email"
+                    maxlength="150"
+                    placeholder="guest@example.com">
+
+            </div>
+
+            <div class="form-group">
+
+                <label>
+                    Phone *
+                </label>
+
+                <input
+                    type="tel"
+                    id="phone"
+                    maxlength="30"
+                    placeholder="+250 7XX XXX XXX"
+                    required>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>
+                    ID / Passport
+                </label>
+
+                <input
+                    type="text"
+                    id="identity"
+                    maxlength="100"
+                    placeholder="ID or passport number">
+
+            </div>
+
+            <div class="form-group">
+
+                <label>
+                    Gender
+                </label>
+
+                <select id="gender">
+
+                    <option value="">
+                        Select Gender
+                    </option>
+
+                    <option value="Male">
+                        Male
+                    </option>
+
+                    <option value="Female">
+                        Female
+                    </option>
+
+                    <option value="Other">
+                        Other
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>
+                    Nationality
+                </label>
+
+                <input
+                    type="text"
+                    id="nationality"
+                    maxlength="100"
+                    placeholder="Rwandan">
+
+            </div>
+
+            <div class="form-group">
+
+                <label>
+                    Status
+                </label>
+
+                <select id="guestStatus">
+
+                    <option value="active">
+                        Active
+                    </option>
+
+                    <option value="reserved">
+                        Reserved
+                    </option>
+
+                    <option value="completed">
+                        Completed
+                    </option>
+
+                    <option value="cancelled">
+                        Cancelled
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="form-group full">
+
+                <label>
+                    Address
+                </label>
+
+                <textarea
+                    id="address"
+                    maxlength="255"
+                    placeholder="Guest address...">
+                </textarea>
+
+            </div>
+
+        </div>
+
+        <div class="modal-footer">
+
+            <button
+                type="button"
+                class="cancel-btn"
+                onclick="closeGuestModal()">
+                Cancel
+            </button>
+
+            <button
+                type="submit"
+                class="primary-btn"
+                id="saveGuestBtn">
+                Save Guest
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+```
+
+</div>
+
+<!-- ================= PROFILE MODAL ================= -->
+
+<div
+    class="modal"
+    id="profileModal">
+
+```
+<div class="modal-box">
+
+    <div class="modal-header">
+
+        <h2>
+            Guest Profile
+        </h2>
+
+        <button
+            class="close"
+            onclick="closeProfile()">
+            ×
+        </button>
+
+    </div>
+
+    <div
+        class="profile-card"
+        id="profileContent">
+    </div>
+
+</div>
+```
+
+</div>
+
+<!-- ================= TOAST ================= -->
+
+<div
+    id="toast"
+    class="toast">
+</div>
+
+<script>
+"use strict";
+
+/* =========================================================
+   HOTELPRO CUSTOMER PAGE
+   Frontend -> Express -> MySQL
+   ========================================================= */
+
+/*
+   IMPORTANT:
+   Your current server.js uses:
+
+   app.use("/api/customers", customerRoutes);
+
+   Therefore we MUST use /api/customers here.
+*/
+const API_BASE_URL = "http://localhost:5000/api/customers";
+
+let guests = [];
+let editingGuestId = null;
+
+let currentPage = 1;
+const pageLimit = 10;
+
+let totalPages = 1;
+let totalGuestsFromServer = 0;
+
+/* =========================================================
+   AUTH
+   ========================================================= */
+
+function getToken(){
+
+    return (
+        localStorage.getItem("token") ||
+        localStorage.getItem("accessToken") ||
+        localStorage.getItem("jwt") ||
+        ""
+    );
+}
+
+function getCurrentUser(){
+
+    try{
+
+        const user =
+            localStorage.getItem("user") ||
+            localStorage.getItem("currentUser");
+
+        return user
+            ? JSON.parse(user)
+            : null;
+
+    }catch(error){
+
+        console.error(
+            "Could not read current user:",
+            error
+        );
+
+        return null;
+    }
+}
+
+function requireAuthentication(){
+
+    const token = getToken();
+
+    if(!token){
+
+        /*
+           Your project uses index.html,
+           NOT login.html.
+        */
+
+        window.location.replace("./index.html");
+
+        return false;
+    }
+
+    return true;
+}
+
+/* =========================================================
+   API REQUEST
+   ========================================================= */
+
+async function apiRequest(
+    endpoint,
+    options = {}
+){
+
+    const token = getToken();
+
+    if(!token){
+
+        window.location.replace("./index.html");
+
+        throw new Error(
+            "Authentication required"
+        );
+    }
+
+    const headers = {
+        "Content-Type":"application/json",
+        ...(options.headers || {})
+    };
+
+    headers.Authorization =
+        `Bearer ${token}`;
+
+    const url =
+        endpoint.startsWith("http")
+            ? endpoint
+            : `${API_BASE_URL}${endpoint}`;
+
+    let response;
+
+    try{
+
+        response =
+            await fetch(
+                url,
+                {
+                    ...options,
+                    headers
+                }
+            );
+
+    }catch(error){
+
+        console.error(
+            "Backend connection error:",
+            error
+        );
+
+        throw new Error(
+            "Cannot connect to HotelPro backend. Make sure Node.js server is running on port 5000."
+        );
+    }
+
+    let data = null;
+
+    const contentType =
+        response.headers.get(
+            "content-type"
+        ) || "";
+
+    try{
+
+        if(
+            contentType.includes(
+                "application/json"
+            )
+        ){
+
+            data =
+                await response.json();
+
+        }else{
+
+            const text =
+                await response.text();
+
+            data =
+                text
+                    ? { message:text }
+                    : null;
+        }
+
+    }catch(error){
+
+        console.error(
+            "Response parsing error:",
+            error
+        );
+    }
+
+    /* =========================
+       UNAUTHORIZED
+       ========================= */
+
+    if(response.status === 401){
+
+        localStorage.removeItem("token");
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("jwt");
+
+        showToast(
+            "Your session has expired. Please login again.",
+            "error"
+        );
+
+        setTimeout(
+            () => {
+                window.location.replace(
+                    "./index.html"
+                );
+            },
+            1000
+        );
+
+        throw new Error(
+            "Unauthorized"
+        );
+    }
+
+    /* =========================
+       OTHER ERRORS
+       ========================= */
+
+    if(!response.ok){
+
+        const message =
+            data?.message ||
+            data?.error ||
+            `Request failed with status ${response.status}`;
+
+        throw new Error(message);
+    }
+
+    return data;
+}
+
+/* =========================================================
+   RESPONSE DATA HELPER
+   ========================================================= */
+
+function extractItems(result){
+
+    /*
+       Supports:
+       { success:true, data:[...] }
+
+       and:
+       { success:true, data:{items:[...]...} }
+    */
+
+    if(
+        Array.isArray(
+            result?.data
+        )
+    ){
+
+        return result.data;
+    }
+
+    if(
+        Array.isArray(
+            result?.data?.items
+        )
+    ){
+
+        return result.data.items;
+    }
+
+    if(
+        Array.isArray(result?.items)
+    ){
+
+        return result.items;
+    }
+
+    if(
+        Array.isArray(result)
+    ){
+
+        return result;
+    }
+
+    return [];
+}
+
+/* =========================================================
+   LOAD GUESTS
+   ========================================================= */
+
+async function loadGuests(){
+
+    if(!requireAuthentication()){
+        return;
+    }
+
+    showLoading();
+
+    try{
+
+        const search =
+            document
+                .getElementById("searchInput")
+                .value
+                .trim();
+
+        const status =
+            document
+                .getElementById("statusFilter")
+                .value;
+
+        const gender =
+            document
+                .getElementById("genderFilter")
+                .value;
+
+        const params =
+            new URLSearchParams();
+
+        params.set(
+            "page",
+            currentPage
+        );
+
+        params.set(
+            "limit",
+            pageLimit
+        );
+
+        if(search){
+            params.set(
+                "search",
+                search
+            );
+        }
+
+        if(
+            status &&
+            status !== "all"
+        ){
+
+            params.set(
+                "status",
+                status
+            );
+        }
+
+        /*
+           Gender is not currently implemented
+           by your backend GET controller.
+
+           Therefore we filter gender on the
+           frontend after receiving the guests.
+        */
+
+        const result =
+            await apiRequest(
+                `?${params.toString()}`
+            );
+
+        guests =
+            extractItems(result);
+
+        const pagination =
+            result?.data;
+
+        if(
+            pagination &&
+            typeof pagination === "object" &&
+            !Array.isArray(pagination)
+        ){
+
+            totalGuestsFromServer =
+                Number(
+                    pagination.total ??
+                    pagination.totalItems ??
+                    guests.length
+                );
+
+            totalPages =
+                Number(
+                    pagination.totalPages ??
+                    Math.ceil(
+                        totalGuestsFromServer /
+                        pageLimit
+                    )
+                ) || 1;
+
+        }else{
+
+            totalGuestsFromServer =
+                guests.length;
+
+            totalPages = 1;
+        }
+
+        if(gender !== "all"){
+
+            guests =
+                guests.filter(
+                    guest =>
+                        String(
+                            guest.gender || ""
+                        ).toLowerCase()
+                        ===
+                        gender.toLowerCase()
+                );
+        }
+
+        displayGuests(guests);
+
+        updateStatistics();
+
+        renderPagination();
+
+    }catch(error){
+
+        console.error(
+            "Load guests error:",
+            error
+        );
+
+        showError(
+            error.message ||
+            "Unable to load guests"
+        );
+    }
+}
+
+/* =========================================================
+   DISPLAY GUESTS
+   ========================================================= */
+
+function displayGuests(data){
+
+    const table =
+        document.getElementById(
+            "guestTable"
+        );
+
+    table.innerHTML = "";
+
+    if(!data.length){
+
+        table.innerHTML = `
+            <tr>
+                <td
+                    colspan="7"
+                    class="state-row">
+
+                    <div style="font-size:32px;margin-bottom:10px;">
+                        👥
+                    </div>
+
+                    <h3 style="color:var(--text);margin-bottom:6px;">
+                        No guests found
+                    </h3>
+
+                    <p>
+                        There are no guests matching your search or filter.
+                    </p>
+
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    data.forEach(
+        guest => {
+
+            const firstName =
+                guest.first_name || "";
+
+            const lastName =
+                guest.last_name || "";
+
+            const fullName =
+                `${firstName} ${lastName}`.trim();
+
+            const email =
+                guest.email || "No email";
+
+            const phone =
+                guest.phone || "—";
+
+            const identity =
+                guest.id_number || "—";
+
+            const gender =
+                guest.gender || "—";
+
+            const nationality =
+                guest.nationality || "—";
+
+            const status =
+                normalizeStatus(
+                    guest.status
+                );
+
+            const initials =
+                getInitials(
+                    firstName,
+                    lastName
+                );
+
+            const statusClass =
+                `status-${status}`;
+
+            table.innerHTML += `
+
+                <tr>
+
+                    <td>
+
+                        <div class="guest-info">
+
+                            <div class="guest-avatar">
+                                ${escapeHTML(initials)}
+                            </div>
+
+                            <div>
+
+                                <div class="guest-name">
+                                    ${escapeHTML(fullName)}
+                                </div>
+
+                                <div class="guest-email">
+                                    ${escapeHTML(email)}
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </td>
+
+                    <td>
+                        ${escapeHTML(phone)}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(identity)}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(gender)}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(nationality)}
+                    </td>
+
+                    <td>
+
+                        <span
+                            class="status ${statusClass}">
+
+                            ${escapeHTML(
+                                capitalize(status)
+                            )}
+
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <div class="actions">
+
+                            <button
+                                class="action-btn view-btn"
+                                title="View guest"
+                                onclick="viewGuest(${Number(guest.id)})">
+
+                                👁️
+
+                            </button>
+
+                            <button
+                                class="action-btn edit-btn"
+                                title="Edit guest"
+                                onclick="editGuest(${Number(guest.id)})">
+
+                                ✏️
+
+                            </button>
+
+                            <button
+                                class="action-btn delete-btn"
+                                title="Delete guest"
+                                onclick="deleteGuest(${Number(guest.id)})">
+
+                                🗑️
+
+                            </button>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+            `;
+        }
+    );
+}
+
+/* =========================================================
+   LOAD ALL GUESTS FOR STATISTICS
+   ========================================================= */
+
+async function updateStatistics(){
+
+    try{
+
+        /*
+           The cards should represent DB data,
+           not hard-coded numbers.
+
+           We request a larger list only for
+           statistics.
+        */
+
+        const result =
+            await apiRequest(
+                "?page=1&limit=100"
+            );
+
+        const allGuests =
+            extractItems(result);
+
+        document.getElementById(
+            "totalGuests"
+        ).innerText =
+            allGuests.length;
+
+        document.getElementById(
+            "activeGuests"
+        ).innerText =
+            allGuests.filter(
+                guest =>
+                    normalizeStatus(
+                        guest.status
+                    ) === "active"
+            ).length;
+
+        document.getElementById(
+            "reservedGuests"
+        ).innerText =
+            allGuests.filter(
+                guest =>
+                    normalizeStatus(
+                        guest.status
+                    ) === "reserved"
+            ).length;
+
+        document.getElementById(
+            "completedGuests"
+        ).innerText =
+            allGuests.filter(
+                guest =>
+                    normalizeStatus(
+                        guest.status
+                    ) === "completed"
+            ).length;
+
+    }catch(error){
+
+        console.error(
+            "Statistics error:",
+            error
+        );
+    }
+}
+
+/* =========================================================
+   OPEN ADD GUEST
+   ========================================================= */
+
+function openAddGuest(){
+
+    editingGuestId = null;
+
+    document.getElementById(
+        "modalTitle"
+    ).innerText =
+        "Add New Guest";
+
+    document.getElementById(
+        "guestForm"
+    ).reset();
+
+    document.getElementById(
+        "guestStatus"
+    ).value =
+        "active";
+
+    document.getElementById(
+        "saveGuestBtn"
+    ).innerText =
+        "Save Guest";
+
+    document.getElementById(
+        "guestModal"
+    ).classList.add("show");
+
+    setTimeout(
+        () => {
+            document
+                .getElementById("firstName")
+                .focus();
+        },
+        100
+    );
+}
+
+/* =========================================================
+   CLOSE GUEST MODAL
+   ========================================================= */
+
+function closeGuestModal(){
+
+    document
+        .getElementById("guestModal")
+        .classList
+        .remove("show");
+
+    editingGuestId = null;
+}
+
+/* =========================================================
+   SAVE GUEST
+   ========================================================= */
+
+async function saveGuest(event){
+
+    event.preventDefault();
+
+    const saveButton =
+        document.getElementById(
+            "saveGuestBtn"
+        );
+
+    const payload = {
+
+        first_name:
+            document
+                .getElementById("firstName")
+                .value
+                .trim(),
+
+        last_name:
+            document
+                .getElementById("lastName")
+                .value
+                .trim(),
+
+        email:
+            document
+                .getElementById("email")
+                .value
+                .trim() || null,
+
+        phone:
+            document
+                .getElementById("phone")
+                .value
+                .trim(),
+
+        address:
+            document
+                .getElementById("address")
+                .value
+                .trim() || null,
+
+        id_number:
+            document
+                .getElementById("identity")
+                .value
+                .trim() || null,
+
+        gender:
+            document
+                .getElementById("gender")
+                .value || null,
+
+        nationality:
+            document
+                .getElementById("nationality")
+                .value
+                .trim() || null,
+
+        status:
+            document
+                .getElementById("guestStatus")
+                .value
+
+    };
+
+    if(
+        !payload.first_name ||
+        !payload.last_name ||
+        !payload.phone
+    ){
+
+        showToast(
+            "First name, last name and phone are required.",
+            "error"
+        );
+
+        return;
+    }
+
+    try{
+
+        saveButton.disabled = true;
+
+        saveButton.innerText =
+            editingGuestId
+                ? "Updating..."
+                : "Saving...";
+
+        if(editingGuestId){
+
+            await apiRequest(
+                `/${editingGuestId}`,
+                {
+                    method:"PUT",
+                    body:JSON.stringify(
+                        payload
+                    )
+                }
+            );
+
+            showToast(
+                "Guest updated successfully.",
+                "success"
+            );
+
+        }else{
+
+            await apiRequest(
+                "",
+                {
+                    method:"POST",
+                    body:JSON.stringify(
+                        payload
+                    )
+                }
+            );
+
+            showToast(
+                "Guest created successfully.",
+                "success"
+            );
+        }
+
+        closeGuestModal();
+
+        currentPage = 1;
+
+        await loadGuests();
+
+    }catch(error){
+
+        console.error(
+            "Save guest error:",
+            error
+        );
+
+        showToast(
+            error.message ||
+            "Failed to save guest.",
+            "error"
+        );
+
+    }finally{
+
+        saveButton.disabled = false;
+
+        saveButton.innerText =
+            editingGuestId
+                ? "Update Guest"
+                : "Save Guest";
+    }
+}
+
+/* =========================================================
+   EDIT GUEST
+   ========================================================= */
+
+async function editGuest(id){
+
+    try{
+
+        const result =
+            await apiRequest(
+                `/${id}`
+            );
+
+        const guest =
+            result?.data ||
+            result;
+
+        if(
+            !guest ||
+            !guest.id
+        ){
+
+            throw new Error(
+                "Guest information was not found."
+            );
+        }
+
+        editingGuestId =
+            Number(guest.id);
+
+        document.getElementById(
+            "modalTitle"
+        ).innerText =
+            "Edit Guest";
+
+        document.getElementById(
+            "firstName"
+        ).value =
+            guest.first_name || "";
+
+        document.getElementById(
+            "lastName"
+        ).value =
+            guest.last_name || "";
+
+        document.getElementById(
+            "email"
+        ).value =
+            guest.email || "";
+
+        document.getElementById(
+            "phone"
+        ).value =
+            guest.phone || "";
+
+        document.getElementById(
+            "identity"
+        ).value =
+            guest.id_number || "";
+
+        document.getElementById(
+            "gender"
+        ).value =
+            guest.gender || "";
+
+        document.getElementById(
+            "nationality"
+        ).value =
+            guest.nationality || "";
+
+        document.getElementById(
+            "address"
+        ).value =
+            guest.address || "";
+
+        document.getElementById(
+            "guestStatus"
+        ).value =
+            normalizeStatus(
+                guest.status
+            );
+
+        document.getElementById(
+            "saveGuestBtn"
+        ).innerText =
+            "Update Guest";
+
+        document.getElementById(
+            "guestModal"
+        ).classList.add("show");
+
+    }catch(error){
+
+        console.error(
+            "Edit guest error:",
+            error
+        );
+
+        showToast(
+            error.message ||
+            "Failed to load guest information.",
+            "error"
+        );
+    }
+}
+
+/* =========================================================
+   DELETE GUEST
+   ========================================================= */
+
+async function deleteGuest(id){
+
+    try{
+
+        const result =
+            await apiRequest(
+                `/${id}`
+            );
+
+        const guest =
+            result?.data ||
+            result;
+
+        /*
+           We need a name for confirmation.
+           If current table data has it, use it.
+        */
+
+        const localGuest =
+            guests.find(
+                guest =>
+                    Number(guest.id) ===
+                    Number(id)
+            );
+
+        const name =
+            localGuest
+                ? `${localGuest.first_name || ""} ${localGuest.last_name || ""}`.trim()
+                : "this guest";
+
+        /*
+           We already fetched above only if endpoint
+           returns GET. The previous request would not
+           be appropriate for delete, so we don't use
+           that result to delete.
+
+           Instead ask confirmation now.
+        */
+
+        const confirmed =
+            confirm(
+                `Delete ${name || "this guest"}?\n\nThis action cannot be undone.`
+            );
+
+        if(!confirmed){
+            return;
+        }
+
+        await apiRequest(
+            `/${id}`,
+            {
+                method:"DELETE"
+            }
+        );
+
+        showToast(
+            "Guest deleted successfully.",
+            "success"
+        );
+
+        /*
+           If last item on current page was deleted,
+           move one page backward.
+        */
+
+        if(
+            guests.length === 1 &&
+            currentPage > 1
+        ){
+
+            currentPage--;
+        }
+
+        await loadGuests();
+
+    }catch(error){
+
+        /*
+           The initial GET above is unnecessary for
+           delete confirmation and can cause duplicate
+           request. This branch remains safe.
+        */
+
+        console.error(
+            "Delete guest error:",
+            error
+        );
+
+        showToast(
+            error.message ||
+            "Failed to delete guest.",
+            "error"
+        );
+    }
+}
+
+/* =========================================================
+   VIEW GUEST
+   ========================================================= */
+
+async function viewGuest(id){
+
+    try{
+
+        const result =
+            await apiRequest(
+                `/${id}`
+            );
+
+        const guest =
+            result?.data ||
+            result;
+
+        if(
+            !guest ||
+            !guest.id
+        ){
+
+            throw new Error(
+                "Guest information not found."
+            );
+        }
+
+        const firstName =
+            guest.first_name || "";
+
+        const lastName =
+            guest.last_name || "";
+
+        const fullName =
+            `${firstName} ${lastName}`.trim();
+
+        const initials =
+            getInitials(
+                firstName,
+                lastName
+            );
+
+        const status =
+            normalizeStatus(
+                guest.status
+            );
+
+        document.getElementById(
+            "profileContent"
+        ).innerHTML = `
+
+            <div class="big-avatar">
+                ${escapeHTML(initials)}
+            </div>
+
+            <h2>
+                ${escapeHTML(fullName)}
+            </h2>
+
+            <p>
+                ${escapeHTML(
+                    guest.email ||
+                    "No email provided"
+                )}
+            </p>
+
+            <div class="profile-grid">
+
+                <div class="profile-item">
+                    <small>Phone</small>
+                    <strong>
+                        ${escapeHTML(
+                            guest.phone || "—"
+                        )}
+                    </strong>
+                </div>
+
+                <div class="profile-item">
+                    <small>Gender</small>
+                    <strong>
+                        ${escapeHTML(
+                            guest.gender || "—"
+                        )}
+                    </strong>
+                </div>
+
+                <div class="profile-item">
+                    <small>ID / Passport</small>
+                    <strong>
+                        ${escapeHTML(
+                            guest.id_number || "—"
+                        )}
+                    </strong>
+                </div>
+
+                <div class="profile-item">
+                    <small>Nationality</small>
+                    <strong>
+                        ${escapeHTML(
+                            guest.nationality || "—"
+                        )}
+                    </strong>
+                </div>
+
+                <div class="profile-item">
+                    <small>Address</small>
+                    <strong>
+                        ${escapeHTML(
+                            guest.address || "—"
+                        )}
+                    </strong>
+                </div>
+
+                <div class="profile-item">
+                    <small>Status</small>
+                    <strong>
+                        ${escapeHTML(
+                            capitalize(status)
+                        )}
+                    </strong>
+                </div>
+
+                <div class="profile-item">
+                    <small>Guest ID</small>
+                    <strong>
+                        #${Number(guest.id)}
+                    </strong>
+                </div>
+
+                <div class="profile-item">
+                    <small>Registered</small>
+                    <strong>
+                        ${formatDate(
+                            guest.created_at
+                        )}
+                    </strong>
+                </div>
+
+            </div>
+        `;
+
+        document
+            .getElementById("profileModal")
+            .classList
+            .add("show");
+
+    }catch(error){
+
+        console.error(
+            "View guest error:",
+            error
+        );
+
+        showToast(
+            error.message ||
+            "Failed to load guest profile.",
+            "error"
+        );
+    }
+}
+
+/* =========================================================
+   CLOSE PROFILE
+   ========================================================= */
+
+function closeProfile(){
+
+    document
+        .getElementById("profileModal")
+        .classList
+        .remove("show");
+}
+
+/* =========================================================
+   SEARCH
+   ========================================================= */
+
+let searchTimer = null;
+
+document
+    .getElementById("searchInput")
+    .addEventListener(
+        "input",
+        function(){
+
+            clearTimeout(
+                searchTimer
+            );
+
+            searchTimer =
+                setTimeout(
+                    () => {
+
+                        currentPage = 1;
+
+                        loadGuests();
+
+                    },
+                    350
+                );
+        }
+    );
+
+/* =========================================================
+   FILTERS
+   ========================================================= */
+
+document
+    .getElementById("statusFilter")
+    .addEventListener(
+        "change",
+        () => {
+
+            currentPage = 1;
+
+            loadGuests();
+        }
+    );
+
+document
+    .getElementById("genderFilter")
+    .addEventListener(
+        "change",
+        () => {
+
+            currentPage = 1;
+
+            loadGuests();
+        }
+    );
+
+/* =========================================================
+   PAGINATION
+   ========================================================= */
+
+function renderPagination(){
+
+    const info =
+        document.getElementById(
+            "paginationInfo"
+        );
+
+    const buttons =
+        document.getElementById(
+            "pageButtons"
+        );
+
+    const start =
+        totalGuestsFromServer === 0
+            ? 0
+            : ((currentPage - 1) * pageLimit) + 1;
+
+    const end =
+        Math.min(
+            currentPage * pageLimit,
+            totalGuestsFromServer
+        );
+
+    info.innerText =
+        `Showing ${start}-${end} of ${totalGuestsFromServer} guests`;
+
+    buttons.innerHTML = "";
+
+    const previous =
+        document.createElement(
+            "button"
+        );
+
+    previous.className =
+        "page-btn";
+
+    previous.innerText =
+        "‹";
+
+    previous.disabled =
+        currentPage <= 1;
+
+    previous.onclick =
+        () => {
+
+            if(currentPage > 1){
+
+                currentPage--;
+
+                loadGuests();
+            }
+        };
+
+    buttons.appendChild(
+        previous
+    );
+
+    const maxButtons = 5;
+
+    let startPage =
+        Math.max(
+            1,
+            currentPage -
+            Math.floor(maxButtons / 2)
+        );
+
+    let endPage =
+        Math.min(
+            totalPages,
+            startPage +
+            maxButtons -
+            1
+        );
+
+    if(
+        endPage -
+        startPage +
+        1 <
+        maxButtons
+    ){
+
+        startPage =
+            Math.max(
+                1,
+                endPage -
+                maxButtons +
+                1
+            );
+    }
+
+    for(
+        let page = startPage;
+        page <= endPage;
+        page++
+    ){
+
+        const button =
+            document.createElement(
+                "button"
+            );
+
+        button.className =
+            "page-btn" +
+            (
+                page === currentPage
+                    ? " active"
+                    : ""
+            );
+
+        button.innerText =
+            page;
+
+        button.onclick =
+            () => {
+
+                currentPage =
+                    page;
+
+                loadGuests();
+            };
+
+        buttons.appendChild(
+            button
+        );
+    }
+
+    const next =
+        document.createElement(
+            "button"
+        );
+
+    next.className =
+        "page-btn";
+
+    next.innerText =
+        "›";
+
+    next.disabled =
+        currentPage >= totalPages;
+
+    next.onclick =
+        () => {
+
+            if(
+                currentPage <
+                totalPages
+            ){
+
+                currentPage++;
+
+                loadGuests();
+            }
+        };
+
+    buttons.appendChild(
+        next
+    );
+}
+
+/* =========================================================
+   LOADING
+   ========================================================= */
+
+function showLoading(){
+
+    document.getElementById(
+        "guestTable"
+    ).innerHTML = `
+
+        <tr>
+            <td
+                colspan="7"
+                class="state-row">
+
+                <div class="spinner"></div>
+
+                Loading guests...
+
+            </td>
+        </tr>
+    `;
+}
+
+/* =========================================================
+   ERROR
+   ========================================================= */
+
+function showError(message){
+
+    document.getElementById(
+        "guestTable"
+    ).innerHTML = `
+
+        <tr>
+
+            <td
+                colspan="7"
+                class="state-row">
+
+                <div
+                    style="font-size:32px;margin-bottom:10px;">
+                    ⚠️
+                </div>
+
+                <h3
+                    style="color:var(--danger);margin-bottom:8px;">
+                    Unable to load guests
+                </h3>
+
+                <p style="margin-bottom:15px;">
+                    ${escapeHTML(message)}
+                </p>
+
+                <button
+                    class="primary-btn"
+                    onclick="loadGuests()">
+
+                    Try Again
+
+                </button>
+
+            </td>
+
+        </tr>
+    `;
+
+    document.getElementById(
+        "paginationInfo"
+    ).innerText =
+        "Unable to load guests";
+
+    document.getElementById(
+        "pageButtons"
+    ).innerHTML = "";
+}
+
+/* =========================================================
+   TOAST
+   ========================================================= */
+
+let toastTimer = null;
+
+function showToast(
+    message,
+    type = "success"
+){
+
+    const toast =
+        document.getElementById(
+            "toast"
+        );
+
+    toast.className =
+        `toast ${type} show`;
+
+    toast.innerText =
+        message;
+
+    clearTimeout(
+        toastTimer
+    );
+
+    toastTimer =
+        setTimeout(
+            () => {
+
+                toast.classList.remove(
+                    "show"
+                );
+
+            },
+            3500
+        );
+}
+
+/* =========================================================
+   SIDEBAR
+   ========================================================= */
+
+function toggleSidebar(){
+
+    document
+        .getElementById("sidebar")
+        .classList
+        .toggle("show");
+}
+
+/* =========================================================
+   DARK MODE
+   ========================================================= */
+
+function toggleDarkMode(){
+
+    document.body
+        .classList
+        .toggle("dark");
+
+    localStorage.setItem(
+        "darkMode",
+        document.body.classList.contains(
+            "dark"
+        )
+            ? "enabled"
+            : "disabled"
+    );
+}
+
+function loadDarkMode(){
+
+    if(
+        localStorage.getItem(
+            "darkMode"
+        ) === "enabled"
+    ){
+
+        document.body
+            .classList
+            .add("dark");
+    }
+}
+
+/* =========================================================
+   NOTIFICATIONS
+   ========================================================= */
+
+function showNotifications(){
+
+    showToast(
+        "HotelPro notifications will appear here as the booking and housekeeping modules are connected.",
+        "success"
+    );
+}
+
+/* =========================================================
+   LOGOUT
+   ========================================================= */
+
+document
+    .getElementById("logoutBtn")
+    .addEventListener(
+        "click",
+        function(event){
+
+            event.preventDefault();
+
+            localStorage.removeItem(
+                "token"
+            );
+
+            localStorage.removeItem(
+                "accessToken"
+            );
+
+            localStorage.removeItem(
+                "jwt"
+            );
+
+            localStorage.removeItem(
+                "user"
+            );
+
+            localStorage.removeItem(
+                "currentUser"
+            );
+
+            window.location.replace(
+                "./index.html"
+            );
+        }
+    );
+
+/* =========================================================
+   CURRENT USER
+   ========================================================= */
+
+function loadCurrentUser(){
+
+    const user =
+        getCurrentUser();
+
+    if(!user){
+        return;
+    }
+
+    const username =
+        user.username ||
+        user.name ||
+        user.first_name ||
+        "Admin";
+
+    const role =
+        user.role ||
+        "Administrator";
+
+    document.getElementById(
+        "userName"
+    ).innerText =
+        username;
+
+    document.getElementById(
+        "userRole"
+    ).innerText =
+        formatRole(role);
+
+    document.getElementById(
+        "userAvatar"
+    ).innerText =
+        getInitialsFromName(
+            username
+        );
+}
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+
+function normalizeStatus(status){
+
+    const value =
+        String(
+            status || "active"
+        ).toLowerCase();
+
+    if(
+        [
+            "active",
+            "reserved",
+            "completed",
+            "cancelled"
+        ].includes(value)
+    ){
+
+        return value;
+    }
+
+    return "active";
+}
+
+function capitalize(value){
+
+    const text =
+        String(value || "");
+
+    return text.charAt(0).toUpperCase() +
+        text.slice(1);
+}
+
+function getInitials(
+    firstName,
+    lastName
+){
+
+    const first =
+        String(
+            firstName || ""
+        ).trim();
+
+    const last =
+        String(
+            lastName || ""
+        ).trim();
+
+    return (
+        first.charAt(0) +
+        last.charAt(0)
+    ).toUpperCase() || "?";
+}
+
+function getInitialsFromName(
+    name
+){
+
+    const parts =
+        String(
+            name || ""
+        )
+        .trim()
+        .split(/\s+/);
+
+    if(!parts.length){
+        return "U";
+    }
+
+    if(parts.length === 1){
+
+        return parts[0]
+            .substring(0,2)
+            .toUpperCase();
+    }
+
+    return (
+        parts[0].charAt(0) +
+        parts[parts.length - 1]
+            .charAt(0)
+    ).toUpperCase();
+}
+
+function formatRole(role){
+
+    return String(
+        role || "Administrator"
+    )
+    .replace(/_/g," ")
+    .replace(/\b\w/g,
+        char => char.toUpperCase()
+    );
+}
+
+function formatDate(date){
+
+    if(!date){
+        return "—";
+    }
+
+    const parsed =
+        new Date(date);
+
+    if(
+        Number.isNaN(
+            parsed.getTime()
+        )
+    ){
+
+        return String(date);
+    }
+
+    return parsed.toLocaleDateString(
+        "en-GB",
+        {
+            day:"2-digit",
+            month:"short",
+            year:"numeric"
+        }
+    );
+}
+
+function escapeHTML(value){
+
+    if(
+        value === null ||
+        value === undefined
+    ){
+
+        return "";
+    }
+
+    return String(value)
+        .replace(/&/g,"&amp;")
+        .replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;")
+        .replace(/"/g,"&quot;")
+        .replace(/'/g,"&#039;");
+}
+
+/* =========================================================
+   MODAL CLICK OUTSIDE
+   ========================================================= */
+
+document
+    .getElementById("guestModal")
+    .addEventListener(
+        "click",
+        function(event){
+
+            if(
+                event.target === this
+            ){
+
+                closeGuestModal();
+            }
+        }
+    );
+
+document
+    .getElementById("profileModal")
+    .addEventListener(
+        "click",
+        function(event){
+
+            if(
+                event.target === this
+            ){
+
+                closeProfile();
+            }
+        }
+    );
+
+/* =========================================================
+   ESCAPE KEY
+   ========================================================= */
+
+document.addEventListener(
+    "keydown",
+    function(event){
+
+        if(event.key === "Escape"){
+
+            closeGuestModal();
+
+            closeProfile();
+        }
+    }
+);
+
+/* =========================================================
+   FORM SUBMIT
+   ========================================================= */
+
+document
+    .getElementById("guestForm")
+    .addEventListener(
+        "submit",
+        saveGuest
+    );
+
+/* =========================================================
+   INITIALIZE
+   ========================================================= */
+
+async function initializeCustomerPage(){
+
+    loadDarkMode();
+
+    if(
+        !requireAuthentication()
+    ){
+
+        return;
+    }
+
+    loadCurrentUser();
+
+    await loadGuests();
+}
+
+initializeCustomerPage();
+
+</script>
+
+</body>
+</html>

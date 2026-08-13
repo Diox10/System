@@ -1,0 +1,2324 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HotelPro - Staff Management</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+:root{
+    --primary:#2563eb;
+    --primary-dark:#1d4ed8;
+    --background:#f5f7fb;
+    --card:#ffffff;
+    --text:#172033;
+    --muted:#7b8498;
+    --border:#e5e7eb;
+    --success:#16a34a;
+    --warning:#f59e0b;
+    --danger:#dc2626;
+    --purple:#7c3aed;
+}
+
+body{
+    background:var(--background);
+    color:var(--text);
+}
+
+/* SIDEBAR */
+.sidebar{
+    position:fixed;
+    top:0;
+    left:0;
+    width:250px;
+    height:100vh;
+    background:#0f172a;
+    color:white;
+    padding:20px 15px;
+    z-index:1000;
+    transition:.3s;
+}
+
+.logo{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:0 10px 30px;
+}
+
+.logo-icon{
+    width:42px;
+    height:42px;
+    border-radius:10px;
+    background:var(--primary);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:21px;
+}
+
+.logo h2{
+    font-size:20px;
+}
+
+.logo span{
+    color:#60a5fa;
+}
+
+.menu-title{
+    color:#64748b;
+    font-size:11px;
+    margin:18px 10px 8px;
+    text-transform:uppercase;
+    font-weight:bold;
+}
+
+.menu a{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:12px;
+    margin:4px 0;
+    color:#cbd5e1;
+    text-decoration:none;
+    border-radius:9px;
+    font-size:14px;
+}
+
+.menu a:hover,
+.menu a.active{
+    background:#1e3a8a;
+    color:white;
+}
+
+.logout{
+    position:absolute;
+    bottom:20px;
+    left:15px;
+    right:15px;
+}
+
+/* MAIN */
+.main{
+    margin-left:250px;
+    min-height:100vh;
+}
+
+.navbar{
+    height:72px;
+    background:white;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 30px;
+}
+
+.left-nav{
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.menu-btn{
+    display:none;
+    border:none;
+    background:none;
+    font-size:24px;
+    cursor:pointer;
+}
+
+.search{
+    width:330px;
+    background:#f8fafc;
+    border:1px solid var(--border);
+    border-radius:9px;
+    padding:10px 14px;
+    display:flex;
+    gap:8px;
+}
+
+.search input{
+    width:100%;
+    border:none;
+    outline:none;
+    background:transparent;
+}
+
+.right-nav{
+    display:flex;
+    align-items:center;
+    gap:20px;
+}
+
+.notification{
+    position:relative;
+    font-size:20px;
+    cursor:pointer;
+}
+
+.notification span{
+    position:absolute;
+    top:-7px;
+    right:-7px;
+    width:16px;
+    height:16px;
+    background:red;
+    color:white;
+    border-radius:50%;
+    font-size:9px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.dark-btn{
+    border:none;
+    background:none;
+    font-size:20px;
+    cursor:pointer;
+}
+
+.profile{
+    display:flex;
+    align-items:center;
+    gap:9px;
+}
+
+.avatar{
+    width:38px;
+    height:38px;
+    background:#dbeafe;
+    color:#1d4ed8;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:bold;
+}
+
+/* CONTENT */
+.content{
+    padding:30px;
+}
+
+.page-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+}
+
+.page-header h1{
+    font-size:28px;
+}
+
+.page-header p{
+    color:var(--muted);
+    margin-top:6px;
+}
+
+.primary-btn{
+    background:var(--primary);
+    color:white;
+    border:none;
+    padding:12px 18px;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.primary-btn:hover{
+    background:var(--primary-dark);
+}
+
+/* STATS */
+.stats{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:18px;
+    margin-bottom:25px;
+}
+
+.stat-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+}
+
+.stat-title{
+    color:var(--muted);
+    font-size:13px;
+}
+
+.stat-number{
+    font-size:23px;
+    font-weight:bold;
+    margin-top:7px;
+}
+
+.stat-icon{
+    width:46px;
+    height:46px;
+    background:#eff6ff;
+    border-radius:11px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:20px;
+}
+
+/* TOOLBAR */
+.toolbar{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:17px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    margin-bottom:20px;
+}
+
+.filters{
+    display:flex;
+    gap:10px;
+}
+
+.select{
+    padding:10px 13px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    background:white;
+    outline:none;
+}
+
+/* TABLE */
+.table-container{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    overflow-x:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:1250px;
+}
+
+th,td{
+    padding:15px;
+    text-align:left;
+    border-bottom:1px solid var(--border);
+    font-size:13px;
+}
+
+th{
+    color:var(--muted);
+    font-size:11px;
+    text-transform:uppercase;
+    background:#f8fafc;
+}
+
+.staff-id{
+    color:var(--primary);
+    font-weight:bold;
+}
+
+.staff-info{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.staff-avatar{
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    background:#dbeafe;
+    color:#1d4ed8;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:bold;
+}
+
+.staff-name{
+    font-weight:bold;
+}
+
+.staff-email{
+    color:var(--muted);
+    font-size:11px;
+    margin-top:3px;
+}
+
+.status{
+    display:inline-block;
+    padding:5px 10px;
+    border-radius:20px;
+    font-size:10px;
+    font-weight:bold;
+}
+
+.active{
+    background:#dcfce7;
+    color:#15803d;
+}
+
+.leave{
+    background:#fef3c7;
+    color:#b45309;
+}
+
+.inactive{
+    background:#fee2e2;
+    color:#b91c1c;
+}
+
+.suspended{
+    background:#f3e8ff;
+    color:#7e22ce;
+}
+
+.actions{
+    display:flex;
+    gap:6px;
+}
+
+.action-btn{
+    border:1px solid var(--border);
+    background:white;
+    padding:7px 9px;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+.view-btn{
+    color:var(--primary);
+}
+
+.edit-btn{
+    color:var(--purple);
+}
+
+.delete-btn{
+    color:var(--danger);
+}
+
+/* MODAL */
+.modal{
+    position:fixed;
+    inset:0;
+    background:rgba(15,23,42,.65);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    z-index:2000;
+}
+
+.modal.show{
+    display:flex;
+}
+
+.modal-box{
+    width:760px;
+    max-width:100%;
+    max-height:92vh;
+    overflow-y:auto;
+    background:white;
+    border-radius:14px;
+    padding:25px;
+}
+
+.modal-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:22px;
+}
+
+.modal-header h2{
+    font-size:21px;
+}
+
+.close{
+    border:none;
+    background:none;
+    font-size:27px;
+    cursor:pointer;
+}
+
+.form-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+}
+
+.form-group label{
+    display:block;
+    font-size:13px;
+    font-weight:bold;
+    margin-bottom:6px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea{
+    width:100%;
+    padding:11px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    outline:none;
+}
+
+.form-group textarea{
+    min-height:90px;
+    resize:vertical;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus{
+    border-color:var(--primary);
+}
+
+.form-group.full{
+    grid-column:1/-1;
+}
+
+.modal-footer{
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    margin-top:20px;
+}
+
+.cancel-btn{
+    border:1px solid var(--border);
+    background:white;
+    padding:11px 17px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+/* PROFILE DETAILS */
+.profile-header{
+    text-align:center;
+    margin-bottom:25px;
+}
+
+.big-avatar{
+    width:80px;
+    height:80px;
+    border-radius:50%;
+    background:#dbeafe;
+    color:#1d4ed8;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:25px;
+    font-weight:bold;
+    margin:0 auto 12px;
+}
+
+.details-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+}
+
+.detail-box{
+    background:#f8fafc;
+    padding:14px;
+    border-radius:8px;
+}
+
+.detail-box small{
+    display:block;
+    color:var(--muted);
+    margin-bottom:6px;
+}
+
+/* DARK MODE */
+body.dark{
+    --background:#0b1120;
+    --card:#111827;
+    --text:#f8fafc;
+    --muted:#94a3b8;
+    --border:#1f2937;
+}
+
+body.dark .navbar,
+body.dark .search,
+body.dark .toolbar,
+body.dark .select,
+body.dark .modal-box,
+body.dark .action-btn,
+body.dark .cancel-btn{
+    background:#111827;
+    color:white;
+}
+
+body.dark .search input{
+    color:white;
+}
+
+body.dark th{
+    background:#0f172a;
+}
+
+body.dark .form-group input,
+body.dark .form-group select,
+body.dark .form-group textarea{
+    background:#0f172a;
+    color:white;
+}
+
+body.dark .detail-box{
+    background:#0f172a;
+}
+
+/* RESPONSIVE */
+@media(max-width:1100px){
+    .stats{
+        grid-template-columns:repeat(2,1fr);
+    }
+}
+
+@media(max-width:800px){
+
+    .sidebar{
+        left:-250px;
+    }
+
+    .sidebar.show{
+        left:0;
+    }
+
+    .main{
+        margin-left:0;
+    }
+
+    .menu-btn{
+        display:block;
+    }
+
+    .profile-info{
+        display:none;
+    }
+}
+
+@media(max-width:650px){
+
+    .content{
+        padding:18px;
+    }
+
+    .navbar{
+        padding:0 18px;
+    }
+
+    .search{
+        display:none;
+    }
+
+    .stats{
+        grid-template-columns:1fr;
+    }
+
+    .toolbar{
+        flex-direction:column;
+        align-items:stretch;
+    }
+
+    .filters{
+        flex-direction:column;
+    }
+
+    .page-header{
+        flex-direction:column;
+        align-items:flex-start;
+        gap:15px;
+    }
+
+    .form-grid{
+        grid-template-columns:1fr;
+    }
+
+    .form-group.full{
+        grid-column:auto;
+    }
+
+    .details-grid{
+        grid-template-columns:1fr;
+    }
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar" id="sidebar">
+
+```
+<div class="logo">
+    <div class="logo-icon">🏨</div>
+    <h2>Hotel<span>Pro</span></h2>
+</div>
+
+<div class="menu-title">Main Menu</div>
+
+<nav class="menu">
+
+    <a href="dashboard.html">📊 Dashboard</a>
+
+    <a href="rooms.html">🛏️ Rooms</a>
+
+    <a href="customers.html">👥 Guests</a>
+
+    <a href="bookings.html">📅 Bookings</a>
+
+    <a href="payments.html">💳 Payments</a>
+
+</nav>
+
+<div class="menu-title">Management</div>
+
+<nav class="menu">
+
+    <a href="housekeeping.html">🧹 Housekeeping</a>
+
+    <a href="staff.html" class="active">👨‍💼 Staff</a>
+
+    <a href="#">📦 Inventory</a>
+
+    <a href="#">📈 Reports</a>
+
+    <a href="#">⚙️ Settings</a>
+
+</nav>
+
+<div class="logout">
+
+    <nav class="menu">
+        <a href="#">🚪 Logout</a>
+    </nav>
+
+</div>
+```
+
+</aside>
+
+<!-- MAIN -->
+
+<main class="main">
+
+```
+<header class="navbar">
+
+    <div class="left-nav">
+
+        <button class="menu-btn" onclick="toggleSidebar()">
+            ☰
+        </button>
+
+        <div class="search">
+
+            🔎
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search staff..."
+                onkeyup="searchStaff()">
+
+        </div>
+
+    </div>
+
+
+    <div class="right-nav">
+
+        <div class="notification" onclick="showNotifications()">
+            🔔
+            <span>3</span>
+        </div>
+
+        <button class="dark-btn" onclick="toggleDarkMode()">
+            🌙
+        </button>
+
+        <div class="profile">
+
+            <div class="avatar">
+                AD
+            </div>
+
+            <div class="profile-info">
+
+                <strong>Admin</strong>
+
+                <br>
+
+                <small style="color:#7b8498;">
+                    Administrator
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<!-- CONTENT -->
+<section class="content">
+
+    <div class="page-header">
+
+        <div>
+
+            <h1>
+                Staff Management
+            </h1>
+
+            <p>
+                Manage hotel employees, departments, roles and staff status.
+            </p>
+
+        </div>
+
+        <button
+            class="primary-btn"
+            onclick="openAddStaff()">
+
+            ＋ Add Staff
+
+        </button>
+
+    </div>
+
+
+    <!-- STATS -->
+    <div class="stats">
+
+        <div class="stat-card">
+
+            <div>
+                <div class="stat-title">
+                    Total Staff
+                </div>
+
+                <div class="stat-number" id="totalStaff">
+                    0
+                </div>
+            </div>
+
+            <div class="stat-icon">
+                👥
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div>
+                <div class="stat-title">
+                    Active Staff
+                </div>
+
+                <div class="stat-number" id="activeStaff">
+                    0
+                </div>
+            </div>
+
+            <div class="stat-icon">
+                🟢
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div>
+                <div class="stat-title">
+                    On Leave
+                </div>
+
+                <div class="stat-number" id="leaveStaff">
+                    0
+                </div>
+            </div>
+
+            <div class="stat-icon">
+                🏖️
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div>
+                <div class="stat-title">
+                    Departments
+                </div>
+
+                <div class="stat-number" id="departments">
+                    0
+                </div>
+            </div>
+
+            <div class="stat-icon">
+                🏢
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- TOOLBAR -->
+    <div class="toolbar">
+
+        <strong>
+            Staff Directory
+        </strong>
+
+        <div class="filters">
+
+            <select
+                class="select"
+                id="departmentFilter"
+                onchange="filterStaff()">
+
+                <option value="all">
+                    All Departments
+                </option>
+
+                <option>
+                    Reception
+                </option>
+
+                <option>
+                    Housekeeping
+                </option>
+
+                <option>
+                    Restaurant
+                </option>
+
+                <option>
+                    Kitchen
+                </option>
+
+                <option>
+                    Finance
+                </option>
+
+                <option>
+                    Security
+                </option>
+
+                <option>
+                    Maintenance
+                </option>
+
+                <option>
+                    Management
+                </option>
+
+            </select>
+
+
+            <select
+                class="select"
+                id="statusFilter"
+                onchange="filterStaff()">
+
+                <option value="all">
+                    All Status
+                </option>
+
+                <option>
+                    Active
+                </option>
+
+                <option>
+                    On Leave
+                </option>
+
+                <option>
+                    Inactive
+                </option>
+
+                <option>
+                    Suspended
+                </option>
+
+            </select>
+
+        </div>
+
+    </div>
+
+
+    <!-- TABLE -->
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Staff ID</th>
+
+                    <th>Staff</th>
+
+                    <th>Phone</th>
+
+                    <th>Department</th>
+
+                    <th>Position</th>
+
+                    <th>Employment</th>
+
+                    <th>Joining Date</th>
+
+                    <th>Status</th>
+
+                    <th>Actions</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="staffTable"></tbody>
+
+        </table>
+
+    </div>
+
+</section>
+```
+
+</main>
+
+<!-- ADD / EDIT STAFF MODAL -->
+
+<div class="modal" id="staffModal">
+
+```
+<div class="modal-box">
+
+    <div class="modal-header">
+
+        <h2 id="modalTitle">
+            Add New Staff
+        </h2>
+
+        <button class="close" onclick="closeStaffModal()">
+            ×
+        </button>
+
+    </div>
+
+
+    <form id="staffForm" onsubmit="saveStaff(event)">
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>First Name</label>
+
+                <input
+                    type="text"
+                    id="firstName"
+                    placeholder="First name"
+                    required>
+            </div>
+
+
+            <div class="form-group">
+                <label>Last Name</label>
+
+                <input
+                    type="text"
+                    id="lastName"
+                    placeholder="Last name"
+                    required>
+            </div>
+
+
+            <div class="form-group">
+                <label>Email</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="staff@example.com"
+                    required>
+            </div>
+
+
+            <div class="form-group">
+                <label>Phone</label>
+
+                <input
+                    type="tel"
+                    id="phone"
+                    placeholder="+250 7XX XXX XXX"
+                    required>
+            </div>
+
+
+            <div class="form-group">
+                <label>Gender</label>
+
+                <select id="gender" required>
+
+                    <option value="">
+                        Select Gender
+                    </option>
+
+                    <option>Male</option>
+
+                    <option>Female</option>
+
+                </select>
+            </div>
+
+
+            <div class="form-group">
+                <label>Date of Birth</label>
+
+                <input
+                    type="date"
+                    id="dob">
+            </div>
+
+
+            <div class="form-group">
+                <label>Department</label>
+
+                <select id="department" required>
+
+                    <option value="">
+                        Select Department
+                    </option>
+
+                    <option>Reception</option>
+
+                    <option>Housekeeping</option>
+
+                    <option>Restaurant</option>
+
+                    <option>Kitchen</option>
+
+                    <option>Finance</option>
+
+                    <option>Security</option>
+
+                    <option>Maintenance</option>
+
+                    <option>Management</option>
+
+                </select>
+            </div>
+
+
+            <div class="form-group">
+                <label>Position</label>
+
+                <select id="position" required>
+
+                    <option value="">
+                        Select Position
+                    </option>
+
+                    <option>General Manager</option>
+
+                    <option>Receptionist</option>
+
+                    <option>Housekeeper</option>
+
+                    <option>Chef</option>
+
+                    <option>Waiter</option>
+
+                    <option>Accountant</option>
+
+                    <option>Security Officer</option>
+
+                    <option>Maintenance Officer</option>
+
+                    <option>Supervisor</option>
+
+                </select>
+            </div>
+
+
+            <div class="form-group">
+                <label>Employment Type</label>
+
+                <select id="employment" required>
+
+                    <option>Full-time</option>
+
+                    <option>Part-time</option>
+
+                    <option>Contract</option>
+
+                    <option>Intern</option>
+
+                </select>
+            </div>
+
+
+            <div class="form-group">
+                <label>Joining Date</label>
+
+                <input
+                    type="date"
+                    id="joiningDate"
+                    required>
+            </div>
+
+
+            <div class="form-group">
+                <label>Salary</label>
+
+                <input
+                    type="number"
+                    id="salary"
+                    placeholder="Monthly salary">
+            </div>
+
+
+            <div class="form-group">
+                <label>Status</label>
+
+                <select id="status" required>
+
+                    <option>Active</option>
+
+                    <option>On Leave</option>
+
+                    <option>Inactive</option>
+
+                    <option>Suspended</option>
+
+                </select>
+            </div>
+
+
+            <div class="form-group">
+                <label>Emergency Contact Name</label>
+
+                <input
+                    type="text"
+                    id="emergencyName"
+                    placeholder="Emergency contact">
+            </div>
+
+
+            <div class="form-group">
+                <label>Emergency Contact Phone</label>
+
+                <input
+                    type="tel"
+                    id="emergencyPhone"
+                    placeholder="+250 7XX XXX XXX">
+            </div>
+
+
+            <div class="form-group full">
+
+                <label>Notes</label>
+
+                <textarea
+                    id="notes"
+                    placeholder="Additional staff information...">
+                </textarea>
+
+            </div>
+
+        </div>
+
+
+        <div class="modal-footer">
+
+            <button
+                type="button"
+                class="cancel-btn"
+                onclick="closeStaffModal()">
+
+                Cancel
+
+            </button>
+
+            <button
+                type="submit"
+                class="primary-btn">
+
+                Save Staff
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+```
+
+</div>
+
+<!-- VIEW STAFF MODAL -->
+
+<div class="modal" id="viewModal">
+
+```
+<div class="modal-box">
+
+    <div class="modal-header">
+
+        <h2>
+            Staff Profile
+        </h2>
+
+        <button class="close" onclick="closeViewModal()">
+            ×
+        </button>
+
+    </div>
+
+    <div id="staffDetails"></div>
+
+</div>
+```
+
+</div>
+
+<script>
+
+/* =========================
+   STAFF DATA
+========================= */
+
+let staff = [
+
+    {
+        id:"ST-1001",
+        firstName:"Alice",
+        lastName:"Uwase",
+        email:"alice.uwase@hotelpro.com",
+        phone:"+250 788 123 456",
+        gender:"Female",
+        dob:"1998-04-12",
+        department:"Housekeeping",
+        position:"Housekeeper",
+        employment:"Full-time",
+        joiningDate:"2024-02-15",
+        salary:350000,
+        status:"Active",
+        emergencyName:"Jean Uwase",
+        emergencyPhone:"+250 788 555 111",
+        notes:"Experienced housekeeping staff."
+    },
+
+    {
+        id:"ST-1002",
+        firstName:"Jean",
+        lastName:"Niyonzima",
+        email:"jean.niyonzima@hotelpro.com",
+        phone:"+250 783 222 333",
+        gender:"Male",
+        dob:"1995-07-20",
+        department:"Reception",
+        position:"Receptionist",
+        employment:"Full-time",
+        joiningDate:"2023-08-10",
+        salary:500000,
+        status:"Active",
+        emergencyName:"Marie Niyonzima",
+        emergencyPhone:"+250 781 555 222",
+        notes:"Front desk receptionist."
+    },
+
+    {
+        id:"ST-1003",
+        firstName:"Marie",
+        lastName:"Claire",
+        email:"marie.claire@hotelpro.com",
+        phone:"+250 782 444 555",
+        gender:"Female",
+        dob:"1997-11-03",
+        department:"Housekeeping",
+        position:"Supervisor",
+        employment:"Full-time",
+        joiningDate:"2022-05-19",
+        salary:650000,
+        status:"Active",
+        emergencyName:"Paul Claire",
+        emergencyPhone:"+250 788 111 222",
+        notes:"Housekeeping supervisor."
+    },
+
+    {
+        id:"ST-1004",
+        firstName:"David",
+        lastName:"Mugisha",
+        email:"david.mugisha@hotelpro.com",
+        phone:"+250 785 777 888",
+        gender:"Male",
+        dob:"1990-01-15",
+        department:"Kitchen",
+        position:"Chef",
+        employment:"Full-time",
+        joiningDate:"2021-03-12",
+        salary:800000,
+        status:"Active",
+        emergencyName:"Sarah Mugisha",
+        emergencyPhone:"+250 780 333 444",
+        notes:"Head chef."
+    },
+
+    {
+        id:"ST-1005",
+        firstName:"Diane",
+        lastName:"Ingabire",
+        email:"diane.ingabire@hotelpro.com",
+        phone:"+250 789 555 666",
+        gender:"Female",
+        dob:"1999-06-25",
+        department:"Finance",
+        position:"Accountant",
+        employment:"Full-time",
+        joiningDate:"2024-01-08",
+        salary:700000,
+        status:"On Leave",
+        emergencyName:"Eric Ingabire",
+        emergencyPhone:"+250 788 999 111",
+        notes:"Finance department."
+    },
+
+    {
+        id:"ST-1006",
+        firstName:"Patrick",
+        lastName:"Habimana",
+        email:"patrick.habimana@hotelpro.com",
+        phone:"+250 781 123 789",
+        gender:"Male",
+        dob:"1992-09-10",
+        department:"Security",
+        position:"Security Officer",
+        employment:"Contract",
+        joiningDate:"2024-06-01",
+        salary:400000,
+        status:"Active",
+        emergencyName:"Alice Habimana",
+        emergencyPhone:"+250 785 333 555",
+        notes:"Night shift security."
+    },
+
+    {
+        id:"ST-1007",
+        firstName:"Grace",
+        lastName:"Mukamana",
+        email:"grace.mukamana@hotelpro.com",
+        phone:"+250 787 456 123",
+        gender:"Female",
+        dob:"1996-03-18",
+        department:"Restaurant",
+        position:"Waiter",
+        employment:"Part-time",
+        joiningDate:"2025-01-10",
+        salary:300000,
+        status:"Active",
+        emergencyName:"Claude Mukamana",
+        emergencyPhone:"+250 782 555 777",
+        notes:"Restaurant service staff."
+    },
+
+    {
+        id:"ST-1008",
+        firstName:"Eric",
+        lastName:"Twizeyimana",
+        email:"eric.twizeyimana@hotelpro.com",
+        phone:"+250 784 222 999",
+        gender:"Male",
+        dob:"1988-12-01",
+        department:"Maintenance",
+        position:"Maintenance Officer",
+        employment:"Full-time",
+        joiningDate:"2020-09-15",
+        salary:550000,
+        status:"Inactive",
+        emergencyName:"Grace Twizeyimana",
+        emergencyPhone:"+250 788 777 999",
+        notes:"Currently inactive."
+    }
+
+];
+
+
+let editingStaffId = null;
+
+
+/* =========================
+   DISPLAY STAFF
+========================= */
+
+function displayStaff(data=staff){
+
+    const table =
+        document.getElementById("staffTable");
+
+    table.innerHTML="";
+
+
+    if(data.length===0){
+
+        table.innerHTML=`
+
+            <tr>
+
+                <td colspan="9"
+                    style="
+                    text-align:center;
+                    padding:40px;
+                    color:#7b8498;
+                    ">
+
+                    <h3>No staff found</h3>
+
+                    <p style="margin-top:8px;">
+                        Try another search or filter.
+                    </p>
+
+                </td>
+
+            </tr>
+
+        `;
+
+        return;
+    }
+
+
+    data.forEach(person=>{
+
+        const initials =
+            (person.firstName.charAt(0)+
+             person.lastName.charAt(0))
+            .toUpperCase();
+
+
+        let statusClass =
+            person.status
+            .toLowerCase()
+            .replace(" ","");
+
+
+        if(person.status==="On Leave"){
+            statusClass="leave";
+        }
+
+
+        table.innerHTML+=`
+
+            <tr>
+
+                <td class="staff-id">
+                    ${person.id}
+                </td>
+
+
+                <td>
+
+                    <div class="staff-info">
+
+                        <div class="staff-avatar">
+                            ${initials}
+                        </div>
+
+                        <div>
+
+                            <div class="staff-name">
+                                ${person.firstName}
+                                ${person.lastName}
+                            </div>
+
+                            <div class="staff-email">
+                                ${person.email}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </td>
+
+
+                <td>
+                    ${person.phone}
+                </td>
+
+
+                <td>
+                    ${person.department}
+                </td>
+
+
+                <td>
+                    ${person.position}
+                </td>
+
+
+                <td>
+                    ${person.employment}
+                </td>
+
+
+                <td>
+                    ${person.joiningDate}
+                </td>
+
+
+                <td>
+
+                    <span class="status ${statusClass}">
+                        ${person.status}
+                    </span>
+
+                </td>
+
+
+                <td>
+
+                    <div class="actions">
+
+                        <button
+                            class="action-btn view-btn"
+                            onclick="viewStaff('${person.id}')"
+                            title="View">
+
+                            👁️
+
+                        </button>
+
+
+                        <button
+                            class="action-btn edit-btn"
+                            onclick="editStaff('${person.id}')"
+                            title="Edit">
+
+                            ✏️
+
+                        </button>
+
+
+                        <button
+                            class="action-btn delete-btn"
+                            onclick="deleteStaff('${person.id}')"
+                            title="Deactivate">
+
+                            🗑️
+
+                        </button>
+
+                    </div>
+
+                </td>
+
+            </tr>
+
+        `;
+
+    });
+
+}
+
+
+/* =========================
+   STATISTICS
+========================= */
+
+function updateStatistics(){
+
+    document.getElementById("totalStaff")
+        .innerText=staff.length;
+
+
+    document.getElementById("activeStaff")
+        .innerText=
+        staff.filter(
+            s=>s.status==="Active"
+        ).length;
+
+
+    document.getElementById("leaveStaff")
+        .innerText=
+        staff.filter(
+            s=>s.status==="On Leave"
+        ).length;
+
+
+    const departments =
+        new Set(
+            staff.map(
+                s=>s.department
+            )
+        );
+
+
+    document.getElementById("departments")
+        .innerText=
+        departments.size;
+
+}
+
+
+/* =========================
+   ADD STAFF
+========================= */
+
+function openAddStaff(){
+
+    editingStaffId=null;
+
+    document.getElementById("modalTitle")
+        .innerText="Add New Staff";
+
+    document.getElementById("staffForm")
+        .reset();
+
+    document.getElementById("joiningDate")
+        .value=
+        new Date()
+        .toISOString()
+        .split("T")[0];
+
+    document.getElementById("staffModal")
+        .classList.add("show");
+
+}
+
+
+/* =========================
+   CLOSE STAFF MODAL
+========================= */
+
+function closeStaffModal(){
+
+    document.getElementById("staffModal")
+        .classList.remove("show");
+
+}
+
+
+/* =========================
+   SAVE STAFF
+========================= */
+
+function saveStaff(event){
+
+    event.preventDefault();
+
+
+    const person={
+
+        id:
+            editingStaffId ||
+            generateStaffID(),
+
+        firstName:
+            document.getElementById("firstName").value.trim(),
+
+        lastName:
+            document.getElementById("lastName").value.trim(),
+
+        email:
+            document.getElementById("email").value.trim(),
+
+        phone:
+            document.getElementById("phone").value.trim(),
+
+        gender:
+            document.getElementById("gender").value,
+
+        dob:
+            document.getElementById("dob").value,
+
+        department:
+            document.getElementById("department").value,
+
+        position:
+            document.getElementById("position").value,
+
+        employment:
+            document.getElementById("employment").value,
+
+        joiningDate:
+            document.getElementById("joiningDate").value,
+
+        salary:
+            document.getElementById("salary").value,
+
+        status:
+            document.getElementById("status").value,
+
+        emergencyName:
+            document.getElementById("emergencyName").value.trim(),
+
+        emergencyPhone:
+            document.getElementById("emergencyPhone").value.trim(),
+
+        notes:
+            document.getElementById("notes").value.trim()
+
+    };
+
+
+    if(editingStaffId){
+
+        const index =
+            staff.findIndex(
+                s=>s.id===editingStaffId
+            );
+
+        staff[index]=person;
+
+        alert(
+            "Staff information updated successfully!"
+        );
+
+    }else{
+
+        staff.push(person);
+
+        alert(
+            "New staff member added successfully!"
+        );
+
+    }
+
+
+    displayStaff();
+
+    updateStatistics();
+
+    closeStaffModal();
+
+}
+
+
+/* =========================
+   GENERATE STAFF ID
+========================= */
+
+function generateStaffID(){
+
+    return "ST-"+(1001+staff.length);
+
+}
+
+
+/* =========================
+   EDIT STAFF
+========================= */
+
+function editStaff(id){
+
+    const person =
+        staff.find(
+            s=>s.id===id
+        );
+
+
+    if(!person) return;
+
+
+    editingStaffId=id;
+
+
+    document.getElementById("modalTitle")
+        .innerText="Edit Staff";
+
+
+    document.getElementById("firstName")
+        .value=person.firstName;
+
+    document.getElementById("lastName")
+        .value=person.lastName;
+
+    document.getElementById("email")
+        .value=person.email;
+
+    document.getElementById("phone")
+        .value=person.phone;
+
+    document.getElementById("gender")
+        .value=person.gender;
+
+    document.getElementById("dob")
+        .value=person.dob;
+
+    document.getElementById("department")
+        .value=person.department;
+
+    document.getElementById("position")
+        .value=person.position;
+
+    document.getElementById("employment")
+        .value=person.employment;
+
+    document.getElementById("joiningDate")
+        .value=person.joiningDate;
+
+    document.getElementById("salary")
+        .value=person.salary;
+
+    document.getElementById("status")
+        .value=person.status;
+
+    document.getElementById("emergencyName")
+        .value=person.emergencyName;
+
+    document.getElementById("emergencyPhone")
+        .value=person.emergencyPhone;
+
+    document.getElementById("notes")
+        .value=person.notes;
+
+
+    document.getElementById("staffModal")
+        .classList.add("show");
+
+}
+
+
+/* =========================
+   DELETE / DEACTIVATE
+========================= */
+
+function deleteStaff(id){
+
+    const person =
+        staff.find(
+            s=>s.id===id
+        );
+
+
+    if(!person) return;
+
+
+    const confirmed =
+        confirm(
+            `Are you sure you want to deactivate ${person.firstName} ${person.lastName}?`
+        );
+
+
+    if(!confirmed) return;
+
+
+    person.status="Inactive";
+
+
+    displayStaff();
+
+    updateStatistics();
+
+
+    alert(
+        "Staff member has been deactivated."
+    );
+
+}
+
+
+/* =========================
+   VIEW STAFF
+========================= */
+
+function viewStaff(id){
+
+    const person =
+        staff.find(
+            s=>s.id===id
+        );
+
+
+    if(!person) return;
+
+
+    const initials =
+        (
+            person.firstName.charAt(0)+
+            person.lastName.charAt(0)
+        ).toUpperCase();
+
+
+    document.getElementById("staffDetails")
+        .innerHTML=`
+
+            <div class="profile-header">
+
+                <div class="big-avatar">
+                    ${initials}
+                </div>
+
+                <h2>
+                    ${person.firstName}
+                    ${person.lastName}
+                </h2>
+
+                <p style="
+                    color:#7b8498;
+                    margin-top:5px;
+                ">
+                    ${person.position}
+                </p>
+
+            </div>
+
+
+            <div class="details-grid">
+
+                ${detailBox(
+                    "Staff ID",
+                    person.id
+                )}
+
+                ${detailBox(
+                    "Email",
+                    person.email
+                )}
+
+                ${detailBox(
+                    "Phone",
+                    person.phone
+                )}
+
+                ${detailBox(
+                    "Gender",
+                    person.gender
+                )}
+
+                ${detailBox(
+                    "Department",
+                    person.department
+                )}
+
+                ${detailBox(
+                    "Position",
+                    person.position
+                )}
+
+                ${detailBox(
+                    "Employment Type",
+                    person.employment
+                )}
+
+                ${detailBox(
+                    "Joining Date",
+                    person.joiningDate
+                )}
+
+                ${detailBox(
+                    "Salary",
+                    person.salary
+                    ? Number(person.salary)
+                        .toLocaleString()+" RWF"
+                    : "Not specified"
+                )}
+
+                ${detailBox(
+                    "Status",
+                    person.status
+                )}
+
+                ${detailBox(
+                    "Emergency Contact",
+                    person.emergencyName || "Not provided"
+                )}
+
+                ${detailBox(
+                    "Emergency Phone",
+                    person.emergencyPhone || "Not provided"
+                )}
+
+            </div>
+
+
+            <div style="
+                margin-top:15px;
+                padding:16px;
+                background:#f8fafc;
+                border-radius:9px;
+            ">
+
+                <small style="
+                    display:block;
+                    color:#7b8498;
+                    margin-bottom:7px;
+                ">
+                    Notes
+                </small>
+
+                <p>
+                    ${person.notes || "No notes available."}
+                </p>
+
+            </div>
+
+        `;
+
+
+    document.getElementById("viewModal")
+        .classList.add("show");
+
+}
+
+
+/* =========================
+   DETAIL BOX
+========================= */
+
+function detailBox(label,value){
+
+    return `
+
+        <div class="detail-box">
+
+            <small>
+                ${label}
+            </small>
+
+            <strong>
+                ${value}
+            </strong>
+
+        </div>
+
+    `;
+
+}
+
+
+/* =========================
+   CLOSE VIEW
+========================= */
+
+function closeViewModal(){
+
+    document.getElementById("viewModal")
+        .classList.remove("show");
+
+}
+
+
+/* =========================
+   SEARCH
+========================= */
+
+function searchStaff(){
+
+    const query =
+        document.getElementById("searchInput")
+        .value
+        .toLowerCase();
+
+
+    const results =
+        staff.filter(person=>
+
+            person.id
+                .toLowerCase()
+                .includes(query)
+
+            ||
+
+            (
+                person.firstName+
+                " "+
+                person.lastName
+            )
+            .toLowerCase()
+            .includes(query)
+
+            ||
+
+            person.email
+                .toLowerCase()
+                .includes(query)
+
+            ||
+
+            person.phone
+                .toLowerCase()
+                .includes(query)
+
+            ||
+
+            person.department
+                .toLowerCase()
+                .includes(query)
+
+            ||
+
+            person.position
+                .toLowerCase()
+                .includes(query)
+
+        );
+
+
+    displayStaff(results);
+
+}
+
+
+/* =========================
+   FILTER
+========================= */
+
+function filterStaff(){
+
+    const department =
+        document.getElementById("departmentFilter")
+        .value;
+
+
+    const status =
+        document.getElementById("statusFilter")
+        .value;
+
+
+    const results =
+        staff.filter(person=>{
+
+            const departmentMatch =
+                department==="all" ||
+                person.department===department;
+
+
+            const statusMatch =
+                status==="all" ||
+                person.status===status;
+
+
+            return departmentMatch &&
+                   statusMatch;
+
+        });
+
+
+    displayStaff(results);
+
+}
+
+
+/* =========================
+   SIDEBAR
+========================= */
+
+function toggleSidebar(){
+
+    document.getElementById("sidebar")
+        .classList.toggle("show");
+
+}
+
+
+/* =========================
+   DARK MODE
+========================= */
+
+function toggleDarkMode(){
+
+    document.body
+        .classList
+        .toggle("dark");
+
+}
+
+
+/* =========================
+   NOTIFICATIONS
+========================= */
+
+function showNotifications(){
+
+    alert(
+        "Staff Notifications\n\n"+
+        "• 1 staff member is currently on leave\n"+
+        "• 1 staff member is inactive\n"+
+        "• 2 staff shifts need attention"
+    );
+
+}
+
+
+/* =========================
+   INITIALIZE
+========================= */
+
+async function initStaff() {
+    if (!ensureAuth()) {
+        return;
+    }
+
+    try {
+        const result = await apiFetch("/users?page=1&limit=100");
+        staff = Array.isArray(result.data?.items)
+            ? result.data.items
+            : Array.isArray(result.data)
+                ? result.data
+                : [];
+    } catch (err) {
+        console.error("Load staff error:", err);
+    }
+
+    displayStaff();
+    updateStatistics();
+
+    document.getElementById("joiningDate")
+        .value=
+        new Date()
+        .toISOString()
+        .split("T")[0];
+}
+
+initStaff();
+
+</script>
+<script src="./common.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,2624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>HotelPro - Room Management</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --text: #172033;
+    --muted: #7b8498;
+    --border: #e5e7eb;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --sidebar: #0f172a;
+    --shadow: 0 8px 25px rgba(15, 23, 42, 0.06);
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 250px;
+    height: 100vh;
+    background: var(--sidebar);
+    color: white;
+    padding: 22px 15px;
+    z-index: 1000;
+    overflow-y: auto;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 10px 30px;
+}
+
+.logo-icon {
+    width: 42px;
+    height: 42px;
+    background: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    font-size: 21px;
+}
+
+.logo h2 {
+    font-size: 20px;
+}
+
+.logo span {
+    color: #60a5fa;
+}
+
+.menu-title {
+    font-size: 10px;
+    color: #64748b;
+    margin: 20px 10px 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.menu {
+    display: flex;
+    flex-direction: column;
+}
+
+.menu a {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 12px;
+    margin: 4px 0;
+    border-radius: 9px;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.menu a:hover,
+.menu a.active {
+    background: #1e3a8a;
+    color: white;
+}
+
+.logout {
+    position: absolute;
+    left: 15px;
+    right: 15px;
+    bottom: 20px;
+}
+
+.main {
+    margin-left: 250px;
+    min-height: 100vh;
+}
+
+.navbar {
+    height: 72px;
+    background: white;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 30px;
+    position: sticky;
+    top: 0;
+    z-index: 500;
+}
+
+.left-nav {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.menu-btn {
+    display: none;
+    border: none;
+    background: none;
+    font-size: 23px;
+    cursor: pointer;
+}
+
+.search {
+    width: 330px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.search input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+}
+
+.right-nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.notification {
+    position: relative;
+    cursor: pointer;
+    font-size: 20px;
+}
+
+.notification span {
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    width: 16px;
+    height: 16px;
+    background: red;
+    color: white;
+    font-size: 9px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.icon-btn {
+    border: none;
+    background: none;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #dbeafe;
+    color: #1d4ed8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+.profile-info small {
+    color: var(--muted);
+}
+
+.content {
+    padding: 30px;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.page-header h1 {
+    font-size: 28px;
+}
+
+.page-header p {
+    color: var(--muted);
+    margin-top: 6px;
+    font-size: 14px;
+}
+
+.primary-btn {
+    border: none;
+    background: var(--primary);
+    color: white;
+    padding: 12px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.primary-btn:hover {
+    background: var(--primary-dark);
+}
+
+.primary-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--shadow);
+}
+
+.stat-title {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.stat-number {
+    font-size: 28px;
+    font-weight: bold;
+    margin-top: 7px;
+}
+
+.stat-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    background: #eff6ff;
+}
+
+.toolbar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 18px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 15px;
+    box-shadow: var(--shadow);
+}
+
+.toolbar-title {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.filters {
+    display: flex;
+    gap: 10px;
+}
+
+.select {
+    padding: 10px 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+    background: white;
+    color: var(--text);
+    cursor: pointer;
+}
+
+.room-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.room-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    overflow: hidden;
+    transition: 0.2s;
+    box-shadow: var(--shadow);
+}
+
+.room-card:hover {
+    transform: translateY(-3px);
+}
+
+.room-top {
+    padding: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+}
+
+.room-number {
+    font-size: 21px;
+    font-weight: bold;
+}
+
+.status {
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: bold;
+    text-transform: capitalize;
+}
+
+.available {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.occupied {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.cleaning {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.maintenance {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+.room-body {
+    padding: 18px;
+}
+
+.room-type {
+    font-weight: bold;
+    margin-bottom: 8px;
+    font-size: 17px;
+}
+
+.room-price {
+    color: var(--primary);
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.room-capacity {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 16px;
+}
+
+.room-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.room-info div {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+}
+
+.room-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.action-btn {
+    flex: 1;
+    border: 1px solid var(--border);
+    background: white;
+    padding: 9px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.delete-btn {
+    color: var(--danger);
+}
+
+.edit-btn {
+    color: var(--primary);
+}
+
+.state-box {
+    grid-column: 1 / -1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 70px 30px;
+    text-align: center;
+    color: var(--muted);
+}
+
+.state-icon {
+    font-size: 45px;
+    margin-bottom: 15px;
+}
+
+.state-box h3 {
+    color: var(--text);
+    margin-bottom: 8px;
+}
+
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 2000;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-box {
+    width: 520px;
+    max-width: 100%;
+    background: white;
+    color: var(--text);
+    border-radius: 14px;
+    padding: 25px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.20);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.close {
+    border: none;
+    background: none;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.form-group {
+    margin-bottom: 17px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+    background: white;
+    color: var(--text);
+    font-size: 14px;
+}
+
+.help-text {
+    display: block;
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.cancel-btn {
+    padding: 11px 17px;
+    border: 1px solid var(--border);
+    background: white;
+    color: var(--text);
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.toast {
+    position: fixed;
+    right: 25px;
+    bottom: 25px;
+    min-width: 280px;
+    background: #0f172a;
+    color: white;
+    padding: 15px 18px;
+    border-radius: 10px;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    z-index: 5000;
+}
+
+.toast.show {
+    display: flex;
+}
+
+.toast.success {
+    border-left: 4px solid var(--success);
+}
+
+.toast.error {
+    border-left: 4px solid var(--danger);
+}
+
+.dark {
+    --bg: #0b1120;
+    --card: #111827;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #1f2937;
+}
+
+.dark .navbar {
+    background: #111827;
+}
+
+.dark .search {
+    background: #0f172a;
+}
+
+.dark .search input {
+    color: white;
+}
+
+.dark .select,
+.dark .action-btn,
+.dark .cancel-btn,
+.dark .form-group input,
+.dark .form-group select {
+    background: #0f172a;
+    color: white;
+}
+
+.dark .modal-box {
+    background: #111827;
+    color: white;
+}
+
+@media (max-width: 1100px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .room-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 800px) {
+    .sidebar {
+        left: -250px;
+    }
+
+    .sidebar.show {
+        left: 0;
+    }
+
+    .main {
+        margin-left: 0;
+    }
+
+    .menu-btn {
+        display: block;
+    }
+
+    .profile-info {
+        display: none;
+    }
+}
+
+@media (max-width: 650px) {
+    .content {
+        padding: 18px;
+    }
+
+    .navbar {
+        padding: 0 18px;
+    }
+
+    .stats,
+    .room-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filters {
+        flex-direction: column;
+    }
+
+    .search {
+        display: none;
+    }
+
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .page-header .primary-btn {
+        width: 100%;
+    }
+
+    .toast {
+        left: 18px;
+        right: 18px;
+        min-width: auto;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+
+    <div class="logo">
+        <div class="logo-icon">🏨</div>
+
+        <h2>
+            Hotel<span>Pro</span>
+        </h2>
+    </div>
+
+    <div class="menu-title">Main Menu</div>
+
+    <nav class="menu">
+
+        <a href="dashboard.html">
+            📊
+            <span>Dashboard</span>
+        </a>
+
+        <a href="room.html" class="active">
+            🛏️
+            <span>Rooms</span>
+        </a>
+
+        <a href="#">
+            👥
+            <span>Guests</span>
+        </a>
+
+        <a href="#">
+            📅
+            <span>Bookings</span>
+        </a>
+
+        <a href="#">
+            💳
+            <span>Payments</span>
+        </a>
+
+    </nav>
+
+    <div class="menu-title">Management</div>
+
+    <nav class="menu">
+
+        <a href="#">
+            🧹
+            <span>Housekeeping</span>
+        </a>
+
+        <a href="#">
+            👨‍💼
+            <span>Staff</span>
+        </a>
+
+        <a href="#">
+            📈
+            <span>Reports</span>
+        </a>
+
+        <a href="#">
+            ⚙️
+            <span>Settings</span>
+        </a>
+
+    </nav>
+
+    <div class="logout">
+
+        <nav class="menu">
+
+            <a href="#" onclick="logout(event)">
+                🚪
+                <span>Logout</span>
+            </a>
+
+        </nav>
+
+    </div>
+
+</aside>
+
+
+<!-- MAIN -->
+<div class="main">
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+
+        <div class="left-nav">
+
+            <button
+                class="menu-btn"
+                onclick="toggleSidebar()"
+            >
+                ☰
+            </button>
+
+            <div class="search">
+
+                🔎
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search room, type or status..."
+                    oninput="applyFilters()"
+                >
+
+            </div>
+
+        </div>
+
+        <div class="right-nav">
+
+            <div
+                class="notification"
+                onclick="showNotifications()"
+            >
+                🔔
+                <span>4</span>
+            </div>
+
+            <button
+                class="icon-btn"
+                onclick="toggleDarkMode()"
+            >
+                🌙
+            </button>
+
+            <div class="profile">
+
+                <div class="avatar">
+                    AD
+                </div>
+
+                <div class="profile-info">
+
+                    <strong id="profileName">
+                        Admin
+                    </strong>
+
+                    <br>
+
+                    <small id="profileRole">
+                        Administrator
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- CONTENT -->
+    <section class="content">
+
+        <div class="page-header">
+
+            <div>
+
+                <h1>
+                    Room Management
+                </h1>
+
+                <p>
+                    Manage hotel rooms, availability and room status.
+                </p>
+
+            </div>
+
+            <button
+                class="primary-btn"
+                onclick="openAddRoom()"
+            >
+                ＋ Add New Room
+            </button>
+
+        </div>
+
+
+        <!-- STATISTICS -->
+        <div class="stats">
+
+            <div class="stat-card">
+
+                <div>
+                    <div class="stat-title">
+                        Total Rooms
+                    </div>
+
+                    <div
+                        class="stat-number"
+                        id="totalRooms"
+                    >
+                        0
+                    </div>
+                </div>
+
+                <div class="stat-icon">
+                    🏨
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div>
+                    <div class="stat-title">
+                        Available
+                    </div>
+
+                    <div
+                        class="stat-number"
+                        id="availableRooms"
+                    >
+                        0
+                    </div>
+                </div>
+
+                <div class="stat-icon">
+                    🟢
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div>
+                    <div class="stat-title">
+                        Occupied
+                    </div>
+
+                    <div
+                        class="stat-number"
+                        id="occupiedRooms"
+                    >
+                        0
+                    </div>
+                </div>
+
+                <div class="stat-icon">
+                    🔴
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div>
+                    <div class="stat-title">
+                        Service Rooms
+                    </div>
+
+                    <div
+                        class="stat-number"
+                        id="serviceRooms"
+                    >
+                        0
+                    </div>
+                </div>
+
+                <div class="stat-icon">
+                    🧹
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- TOOLBAR -->
+        <div class="toolbar">
+
+            <div class="toolbar-title">
+                All Rooms
+            </div>
+
+            <div class="filters">
+
+                <select
+                    class="select"
+                    id="statusFilter"
+                    onchange="applyFilters()"
+                >
+                    <option value="all">
+                        All Status
+                    </option>
+
+                    <option value="available">
+                        Available
+                    </option>
+
+                    <option value="occupied">
+                        Occupied
+                    </option>
+
+                    <option value="cleaning">
+                        Cleaning
+                    </option>
+
+                    <option value="maintenance">
+                        Maintenance
+                    </option>
+                </select>
+
+
+                <!-- THIS WILL BE FILLED FROM DATABASE -->
+                <select
+                    class="select"
+                    id="typeFilter"
+                    onchange="applyFilters()"
+                >
+                    <option value="all">
+                        All Room Types
+                    </option>
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <!-- ROOMS -->
+        <div
+            class="room-grid"
+            id="roomGrid"
+        >
+
+            <div class="state-box">
+
+                <div class="state-icon">
+                    ⏳
+                </div>
+
+                <h3>
+                    Loading rooms...
+                </h3>
+
+                <p>
+                    Connecting to hotel database.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- MODAL -->
+<div
+    class="modal"
+    id="roomModal"
+>
+
+    <div class="modal-box">
+
+        <div class="modal-header">
+
+            <h2 id="modalTitle">
+                Add New Room
+            </h2>
+
+            <button
+                class="close"
+                onclick="closeModal()"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <form
+            id="roomForm"
+            onsubmit="saveRoom(event)"
+        >
+
+            <div class="form-group">
+
+                <label for="roomNumber">
+                    Room Number
+                </label>
+
+                <input
+                    type="text"
+                    id="roomNumber"
+                    placeholder="Example: 101"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="roomType">
+                    Room Type
+                </label>
+
+                <!-- THIS WILL BE FILLED FROM DATABASE -->
+                <select
+                    id="roomType"
+                    required
+                >
+
+                    <option value="">
+                        Loading room types...
+                    </option>
+
+                </select>
+
+                <small class="help-text">
+                    Room types are loaded directly from the hotel database.
+                </small>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="roomFloor">
+                    Floor
+                </label>
+
+                <input
+                    type="number"
+                    id="roomFloor"
+                    placeholder="Example: 1"
+                    min="0"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="roomStatus">
+                    Room Status
+                </label>
+
+                <select
+                    id="roomStatus"
+                    required
+                >
+
+                    <option value="available">
+                        Available
+                    </option>
+
+                    <option value="occupied">
+                        Occupied
+                    </option>
+
+                    <option value="cleaning">
+                        Cleaning
+                    </option>
+
+                    <option value="maintenance">
+                        Maintenance
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="cancel-btn"
+                    onclick="closeModal()"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="primary-btn"
+                    id="saveButton"
+                >
+                    Save Room
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- TOAST -->
+<div
+    class="toast"
+    id="toast"
+>
+
+    <span id="toastIcon">
+        ✓
+    </span>
+
+    <span id="toastMessage">
+        Success
+    </span>
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   CONFIGURATION
+========================================================= */
+
+const API_BASE = "http://localhost:5000/api/v1";
+
+const ROOMS_API = `${API_BASE}/rooms`;
+const ROOM_TYPES_API = `${API_BASE}/room-types`;
+
+let rooms = [];
+let roomTypes = [];
+let editingRoomId = null;
+
+
+/* =========================================================
+   AUTHENTICATION
+========================================================= */
+
+function getToken() {
+
+    return localStorage.getItem("hms_token");
+
+}
+
+
+function authHeaders() {
+
+    const token = getToken();
+
+    return {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+    };
+
+}
+
+
+function checkAuthentication() {
+
+    const token = getToken();
+
+    if (!token) {
+
+        window.location.href = "index.html";
+
+        return false;
+
+    }
+
+    return true;
+
+}
+
+
+/* =========================================================
+   INITIALIZATION
+========================================================= */
+
+document.addEventListener("DOMContentLoaded", async () => {
+
+    if (!checkAuthentication()) {
+        return;
+    }
+
+    await loadRoomTypes();
+
+    await loadRooms();
+
+});
+
+
+/* =========================================================
+   LOAD ROOM TYPES
+========================================================= */
+
+async function loadRoomTypes() {
+
+    try {
+
+        const token = getToken();
+
+        const response = await fetch(
+            ROOM_TYPES_API,
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${token}`,
+                    "Content-Type": "application/json"
+                }
+            }
+        );
+
+
+        if (response.status === 401) {
+
+            localStorage.removeItem("hms_token");
+
+            window.location.href = "index.html";
+
+            return;
+
+        }
+
+
+        const result = await response.json();
+
+        console.log("Room Types API:", result);
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                result.message || "Failed to load room types"
+            );
+
+        }
+
+
+        /*
+         * Support common API response formats:
+         *
+         * { items: [...] }
+         * { data: [...] }
+         * { data: { items: [...] } }
+         * [...]
+         */
+
+        if (Array.isArray(result)) {
+
+            roomTypes = result;
+
+        }
+        else if (Array.isArray(result.items)) {
+
+            roomTypes = result.items;
+
+        }
+        else if (Array.isArray(result.data)) {
+
+            roomTypes = result.data;
+
+        }
+        else if (
+            result.data &&
+            Array.isArray(result.data.items)
+        ) {
+
+            roomTypes = result.data.items;
+
+        }
+        else {
+
+            roomTypes = [];
+
+        }
+
+
+        console.log(
+            "Loaded room types:",
+            roomTypes
+        );
+
+
+        populateRoomTypeFilters();
+
+
+    }
+    catch (error) {
+
+        console.error(
+            "Room types error:",
+            error
+        );
+
+        showToast(
+            error.message ||
+            "Unable to load room types",
+            "error"
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   POPULATE ROOM TYPE SELECTS
+========================================================= */
+
+function populateRoomTypeFilters() {
+
+    const filter =
+        document.getElementById("typeFilter");
+
+    const modalSelect =
+        document.getElementById("roomType");
+
+
+    /* FILTER */
+
+    filter.innerHTML = `
+        <option value="all">
+            All Room Types
+        </option>
+    `;
+
+
+    /* MODAL */
+
+    modalSelect.innerHTML = `
+        <option value="">
+            Select Room Type
+        </option>
+    `;
+
+
+    roomTypes.forEach(type => {
+
+        const id = type.id;
+
+        const name =
+            type.name ||
+            type.room_type_name ||
+            "Unknown";
+
+
+        /* FILTER OPTION */
+
+        const filterOption =
+            document.createElement("option");
+
+        filterOption.value = id;
+
+        filterOption.textContent = name;
+
+        filter.appendChild(filterOption);
+
+
+        /* MODAL OPTION */
+
+        const modalOption =
+            document.createElement("option");
+
+        modalOption.value = id;
+
+        modalOption.textContent =
+            `${name} - ${formatMoney(type.price)} RWF`;
+
+        modalSelect.appendChild(modalOption);
+
+    });
+
+}
+
+
+/* =========================================================
+   LOAD ROOMS
+========================================================= */
+
+async function loadRooms() {
+
+    const grid =
+        document.getElementById("roomGrid");
+
+    grid.innerHTML = `
+        <div class="state-box">
+            <div class="state-icon">⏳</div>
+            <h3>Loading rooms...</h3>
+            <p>Connecting to hotel database.</p>
+        </div>
+    `;
+
+
+    try {
+
+        const response = await fetch(
+            ROOMS_API,
+            {
+                method: "GET",
+                headers: authHeaders()
+            }
+        );
+
+
+        if (response.status === 401) {
+
+            localStorage.removeItem("hms_token");
+
+            window.location.href = "index.html";
+
+            return;
+
+        }
+
+
+        const result = await response.json();
+
+        console.log(
+            "Rooms API:",
+            result
+        );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                result.message ||
+                "Failed to load rooms"
+            );
+
+        }
+
+
+        if (Array.isArray(result)) {
+
+            rooms = result;
+
+        }
+        else if (Array.isArray(result.items)) {
+
+            rooms = result.items;
+
+        }
+        else if (Array.isArray(result.data)) {
+
+            rooms = result.data;
+
+        }
+        else if (
+            result.data &&
+            Array.isArray(result.data.items)
+        ) {
+
+            rooms = result.data.items;
+
+        }
+        else {
+
+            rooms = [];
+
+        }
+
+
+        updateStatistics();
+
+        renderRooms(rooms);
+
+    }
+    catch (error) {
+
+        console.error(
+            "Rooms error:",
+            error
+        );
+
+        grid.innerHTML = `
+            <div class="state-box">
+
+                <div class="state-icon">
+                    ❌
+                </div>
+
+                <h3>
+                    Failed to load rooms
+                </h3>
+
+                <p>
+                    ${escapeHtml(error.message)}
+                </p>
+
+                <button
+                    class="primary-btn"
+                    onclick="loadRooms()"
+                >
+                    Retry
+                </button>
+
+            </div>
+        `;
+
+    }
+
+}
+
+
+/* =========================================================
+   FIND ROOM TYPE
+========================================================= */
+
+function getRoomType(room) {
+
+    const roomTypeId =
+        room.room_type_id ??
+        room.roomTypeId ??
+        room.type_id;
+
+
+    const found =
+        roomTypes.find(
+            type =>
+                Number(type.id) ===
+                Number(roomTypeId)
+        );
+
+
+    if (found) {
+        return found;
+    }
+
+
+    /*
+     * Sometimes backend already sends
+     * room_type object.
+     */
+
+    if (room.room_type) {
+
+        return room.room_type;
+
+    }
+
+
+    return {
+
+        id: roomTypeId,
+
+        name:
+            room.room_type_name ||
+            room.type_name ||
+            "Unknown",
+
+        price:
+            room.price ||
+            0,
+
+        capacity:
+            room.capacity ||
+            0
+
+    };
+
+}
+
+
+/* =========================================================
+   RENDER ROOMS
+========================================================= */
+
+function renderRooms(list) {
+
+    const grid =
+        document.getElementById("roomGrid");
+
+
+    if (!list.length) {
+
+        grid.innerHTML = `
+            <div class="state-box">
+
+                <div class="state-icon">
+                    🏨
+                </div>
+
+                <h3>
+                    No rooms found
+                </h3>
+
+                <p>
+                    No rooms match the selected filters.
+                </p>
+
+            </div>
+        `;
+
+        return;
+
+    }
+
+
+    grid.innerHTML = "";
+
+
+    list.forEach(room => {
+
+        const type =
+            getRoomType(room);
+
+
+        const roomNumber =
+            room.room_number ||
+            room.roomNumber ||
+            room.number ||
+            "N/A";
+
+
+        const status =
+            String(
+                room.status || "unknown"
+            ).toLowerCase();
+
+
+        const floor =
+            room.floor ??
+            room.floor_number ??
+            0;
+
+
+        const price =
+            type.price ??
+            room.price ??
+            0;
+
+
+        const capacity =
+            type.capacity ??
+            room.capacity ??
+            0;
+
+
+        const createdAt =
+            room.created_at ||
+            room.createdAt;
+
+
+        const date =
+            createdAt
+                ? formatDate(createdAt)
+                : "N/A";
+
+
+        const card =
+            document.createElement("div");
+
+        card.className =
+            "room-card";
+
+
+        card.innerHTML = `
+
+            <div class="room-top">
+
+                <div class="room-number">
+                    Room ${escapeHtml(roomNumber)}
+                </div>
+
+                <span
+                    class="status ${escapeHtml(status)}"
+                >
+                    ${escapeHtml(status)}
+                </span>
+
+            </div>
+
+
+            <div class="room-body">
+
+                <div class="room-type">
+                    🛏️
+                    ${escapeHtml(type.name || "Unknown")}
+                </div>
+
+                <div class="room-price">
+                    💰 ${formatMoney(price)} RWF / night
+                </div>
+
+                <div class="room-capacity">
+                    👥 Capacity:
+                    ${escapeHtml(String(capacity))}
+                    guests
+                </div>
+
+
+                <div class="room-info">
+
+                    <div>
+                        🏢 Floor ${escapeHtml(String(floor))}
+                    </div>
+
+                    <div>
+                        🆔 ID ${escapeHtml(String(room.id))}
+                    </div>
+
+                    <div>
+                        📅 ${escapeHtml(date)}
+                    </div>
+
+                    <div>
+                        🏨 Hotel Room
+                    </div>
+
+                </div>
+
+
+                <div class="room-actions">
+
+                    <button
+                        class="action-btn edit-btn"
+                        onclick="openEditRoom(${Number(room.id)})"
+                    >
+                        ✏️ Edit
+                    </button>
+
+                    <button
+                        class="action-btn delete-btn"
+                        onclick="deleteRoom(${Number(room.id)})"
+                    >
+                        🗑️ Delete
+                    </button>
+
+                </div>
+
+            </div>
+        `;
+
+
+        grid.appendChild(card);
+
+    });
+
+}
+
+
+/* =========================================================
+   STATISTICS
+========================================================= */
+
+function updateStatistics() {
+
+    const total =
+        rooms.length;
+
+
+    const available =
+        rooms.filter(
+            room =>
+                String(room.status).toLowerCase()
+                === "available"
+        ).length;
+
+
+    const occupied =
+        rooms.filter(
+            room =>
+                String(room.status).toLowerCase()
+                === "occupied"
+        ).length;
+
+
+    const service =
+        rooms.filter(room => {
+
+            const status =
+                String(room.status)
+                .toLowerCase();
+
+            return (
+                status === "cleaning" ||
+                status === "maintenance"
+            );
+
+        }).length;
+
+
+    document.getElementById(
+        "totalRooms"
+    ).textContent = total;
+
+
+    document.getElementById(
+        "availableRooms"
+    ).textContent = available;
+
+
+    document.getElementById(
+        "occupiedRooms"
+    ).textContent = occupied;
+
+
+    document.getElementById(
+        "serviceRooms"
+    ).textContent = service;
+
+}
+
+
+/* =========================================================
+   FILTERS
+========================================================= */
+
+function applyFilters() {
+
+    const search =
+        document.getElementById(
+            "searchInput"
+        ).value
+        .trim()
+        .toLowerCase();
+
+
+    const status =
+        document.getElementById(
+            "statusFilter"
+        ).value;
+
+
+    const typeId =
+        document.getElementById(
+            "typeFilter"
+        ).value;
+
+
+    const filtered =
+        rooms.filter(room => {
+
+            const type =
+                getRoomType(room);
+
+
+            const roomNumber =
+                String(
+                    room.room_number ||
+                    room.roomNumber ||
+                    room.number ||
+                    ""
+                ).toLowerCase();
+
+
+            const roomStatus =
+                String(
+                    room.status || ""
+                ).toLowerCase();
+
+
+            const typeName =
+                String(
+                    type.name || ""
+                ).toLowerCase();
+
+
+            const matchesSearch =
+                !search ||
+                roomNumber.includes(search) ||
+                roomStatus.includes(search) ||
+                typeName.includes(search);
+
+
+            const matchesStatus =
+                status === "all" ||
+                roomStatus === status;
+
+
+            const matchesType =
+                typeId === "all" ||
+                Number(
+                    type.id
+                ) === Number(typeId);
+
+
+            return (
+                matchesSearch &&
+                matchesStatus &&
+                matchesType
+            );
+
+        });
+
+
+    renderRooms(filtered);
+
+}
+
+
+/* =========================================================
+   ADD ROOM
+========================================================= */
+
+function openAddRoom() {
+
+    editingRoomId = null;
+
+
+    document.getElementById(
+        "modalTitle"
+    ).textContent =
+        "Add New Room";
+
+
+    document.getElementById(
+        "saveButton"
+    ).textContent =
+        "Save Room";
+
+
+    document.getElementById(
+        "roomForm"
+    ).reset();
+
+
+    document.getElementById(
+        "roomStatus"
+    ).value =
+        "available";
+
+
+    document.getElementById(
+        "roomModal"
+    ).classList.add("show");
+
+}
+
+
+/* =========================================================
+   EDIT ROOM
+========================================================= */
+
+function openEditRoom(id) {
+
+    const room =
+        rooms.find(
+            item =>
+                Number(item.id) ===
+                Number(id)
+        );
+
+
+    if (!room) {
+
+        showToast(
+            "Room not found",
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    editingRoomId =
+        Number(id);
+
+
+    document.getElementById(
+        "modalTitle"
+    ).textContent =
+        "Edit Room";
+
+
+    document.getElementById(
+        "saveButton"
+    ).textContent =
+        "Update Room";
+
+
+    document.getElementById(
+        "roomNumber"
+    ).value =
+        room.room_number ||
+        room.roomNumber ||
+        room.number ||
+        "";
+
+
+    const roomTypeId =
+        room.room_type_id ??
+        room.roomTypeId ??
+        room.type_id;
+
+
+    document.getElementById(
+        "roomType"
+    ).value =
+        roomTypeId || "";
+
+
+    document.getElementById(
+        "roomFloor"
+    ).value =
+        room.floor ??
+        room.floor_number ??
+        "";
+
+
+    document.getElementById(
+        "roomStatus"
+    ).value =
+        room.status ||
+        "available";
+
+
+    document.getElementById(
+        "roomModal"
+    ).classList.add("show");
+
+}
+
+
+/* =========================================================
+   SAVE ROOM
+========================================================= */
+
+async function saveRoom(event) {
+
+    event.preventDefault();
+
+
+    const roomNumber =
+        document.getElementById(
+            "roomNumber"
+        ).value.trim();
+
+
+    const roomTypeId =
+        document.getElementById(
+            "roomType"
+        ).value;
+
+
+    const floor =
+        document.getElementById(
+            "roomFloor"
+        ).value;
+
+
+    const status =
+        document.getElementById(
+            "roomStatus"
+        ).value;
+
+
+    if (!roomNumber) {
+
+        showToast(
+            "Room number is required",
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    if (!roomTypeId) {
+
+        showToast(
+            "Please select a room type",
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    const button =
+        document.getElementById(
+            "saveButton"
+        );
+
+
+    button.disabled = true;
+
+
+    button.textContent =
+        editingRoomId
+            ? "Updating..."
+            : "Saving...";
+
+
+    const payload = {
+
+        room_number: roomNumber,
+
+        room_type_id:
+            Number(roomTypeId),
+
+        floor:
+            Number(floor),
+
+        status:
+            status
+
+    };
+
+
+    try {
+
+        const url =
+            editingRoomId
+                ? `${ROOMS_API}/${editingRoomId}`
+                : ROOMS_API;
+
+
+        const method =
+            editingRoomId
+                ? "PUT"
+                : "POST";
+
+
+        const response =
+            await fetch(
+                url,
+                {
+                    method: method,
+                    headers: authHeaders(),
+                    body: JSON.stringify(payload)
+                }
+            );
+
+
+        if (response.status === 401) {
+
+            localStorage.removeItem(
+                "hms_token"
+            );
+
+            window.location.href =
+                "index.html";
+
+            return;
+
+        }
+
+
+        const result =
+            await response.json();
+
+
+        console.log(
+            "Save room response:",
+            result
+        );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                result.message ||
+                "Failed to save room"
+            );
+
+        }
+
+
+        showToast(
+            editingRoomId
+                ? "Room updated successfully"
+                : "Room created successfully",
+            "success"
+        );
+
+
+        closeModal();
+
+
+        await loadRooms();
+
+    }
+    catch (error) {
+
+        console.error(
+            "Save room error:",
+            error
+        );
+
+        showToast(
+            error.message ||
+            "Unable to save room",
+            "error"
+        );
+
+    }
+    finally {
+
+        button.disabled = false;
+
+        button.textContent =
+            editingRoomId
+                ? "Update Room"
+                : "Save Room";
+
+    }
+
+}
+
+
+/* =========================================================
+   DELETE ROOM
+========================================================= */
+
+async function deleteRoom(id) {
+
+    const room =
+        rooms.find(
+            item =>
+                Number(item.id) ===
+                Number(id)
+        );
+
+
+    if (!room) {
+        return;
+    }
+
+
+    const roomNumber =
+        room.room_number ||
+        room.roomNumber ||
+        room.number ||
+        id;
+
+
+    const confirmed =
+        confirm(
+            `Are you sure you want to delete Room ${roomNumber}?`
+        );
+
+
+    if (!confirmed) {
+        return;
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                `${ROOMS_API}/${id}`,
+                {
+                    method: "DELETE",
+                    headers: authHeaders()
+                }
+            );
+
+
+        if (response.status === 401) {
+
+            localStorage.removeItem(
+                "hms_token"
+            );
+
+            window.location.href =
+                "index.html";
+
+            return;
+
+        }
+
+
+        const result =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                result.message ||
+                "Failed to delete room"
+            );
+
+        }
+
+
+        showToast(
+            "Room deleted successfully",
+            "success"
+        );
+
+
+        await loadRooms();
+
+    }
+    catch (error) {
+
+        console.error(
+            "Delete room error:",
+            error
+        );
+
+        showToast(
+            error.message ||
+            "Unable to delete room",
+            "error"
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   MODAL
+========================================================= */
+
+function closeModal() {
+
+    document.getElementById(
+        "roomModal"
+    ).classList.remove("show");
+
+    editingRoomId = null;
+
+}
+
+
+document.getElementById(
+    "roomModal"
+).addEventListener(
+    "click",
+    function(event) {
+
+        if (event.target === this) {
+
+            closeModal();
+
+        }
+
+    }
+);
+
+
+/* =========================================================
+   SIDEBAR
+========================================================= */
+
+function toggleSidebar() {
+
+    document
+        .getElementById("sidebar")
+        .classList.toggle("show");
+
+}
+
+
+/* =========================================================
+   DARK MODE
+========================================================= */
+
+function toggleDarkMode() {
+
+    document.body.classList.toggle(
+        "dark"
+    );
+
+}
+
+
+/* =========================================================
+   NOTIFICATIONS
+========================================================= */
+
+function showNotifications() {
+
+    showToast(
+        "You have 4 notifications.",
+        "success"
+    );
+
+}
+
+
+/* =========================================================
+   LOGOUT
+========================================================= */
+
+function logout(event) {
+
+    event.preventDefault();
+
+
+    localStorage.removeItem(
+        "hms_token"
+    );
+
+
+    window.location.href =
+        "index.html";
+
+}
+
+
+/* =========================================================
+   TOAST
+========================================================= */
+
+function showToast(
+    message,
+    type = "success"
+) {
+
+    const toast =
+        document.getElementById(
+            "toast"
+        );
+
+
+    const icon =
+        document.getElementById(
+            "toastIcon"
+        );
+
+
+    const text =
+        document.getElementById(
+            "toastMessage"
+        );
+
+
+    text.textContent =
+        message;
+
+
+    icon.textContent =
+        type === "success"
+            ? "✓"
+            : "✕";
+
+
+    toast.className =
+        `toast show ${type}`;
+
+
+    setTimeout(
+        () => {
+
+            toast.classList.remove(
+                "show"
+            );
+
+        },
+        3500
+    );
+
+}
+
+
+/* =========================================================
+   FORMAT MONEY
+========================================================= */
+
+function formatMoney(value) {
+
+    const number =
+        Number(value || 0);
+
+
+    return number.toLocaleString(
+        "en-RW"
+    );
+
+}
+
+
+/* =========================================================
+   FORMAT DATE
+========================================================= */
+
+function formatDate(value) {
+
+    const date =
+        new Date(value);
+
+
+    if (
+        Number.isNaN(
+            date.getTime()
+        )
+    ) {
+
+        return "N/A";
+
+    }
+
+
+    return date.toLocaleDateString(
+        "en-GB"
+    );
+
+}
+
+
+/* =========================================================
+   HTML ESCAPE
+========================================================= */
+
+function escapeHtml(value) {
+
+    return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+
+}
+
+</script>
+
+</body>
+</html>
+

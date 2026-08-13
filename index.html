@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Hotel Management System Login">
+    <title>Hotel Management System - Login</title>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #0f172a, #1e3a8a, #2563eb);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+
+    .login-container {
+        width: 100%;
+        max-width: 400px;
+        background: #ffffff;
+        padding: 35px;
+        border-radius: 15px;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .logo {
+        text-align: center;
+        font-size: 55px;
+        margin-bottom: 5px;
+    }
+
+    h1 {
+        text-align: center;
+        margin-top: 10px;
+        color: #1e3a8a;
+        font-size: 27px;
+    }
+
+    .subtitle {
+        text-align: center;
+        color: #6b7280;
+        margin: 10px 0 30px;
+    }
+
+    .input-group {
+        margin-bottom: 18px;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 7px;
+        font-weight: bold;
+        color: #374151;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        font-size: 15px;
+        outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .password-box {
+        display: flex;
+        width: 100%;
+    }
+
+    .password-box input {
+        flex: 1;
+        border-radius: 8px 0 0 8px;
+    }
+
+    .password-box button {
+        width: 58px;
+        border: none;
+        background: #1e3a8a;
+        color: #ffffff;
+        cursor: pointer;
+        border-radius: 0 8px 8px 0;
+        font-size: 18px;
+        transition: background 0.2s;
+    }
+
+    .password-box button:hover {
+        background: #172554;
+    }
+
+    .options {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 15px 0 20px;
+        font-size: 14px;
+    }
+
+    .remember {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-weight: normal;
+        margin: 0;
+        cursor: pointer;
+    }
+
+    .remember input {
+        width: auto;
+        cursor: pointer;
+    }
+
+    .options a {
+        text-decoration: none;
+        color: #2563eb;
+    }
+
+    .options a:hover {
+        text-decoration: underline;
+    }
+
+    .login-btn {
+        width: 100%;
+        padding: 13px;
+        border: none;
+        border-radius: 8px;
+        background: #2563eb;
+        color: #ffffff;
+        font-size: 17px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background 0.3s, transform 0.1s;
+    }
+
+    .login-btn:hover:not(:disabled) {
+        background: #1d4ed8;
+    }
+
+    .login-btn:active:not(:disabled) {
+        transform: scale(0.99);
+    }
+
+    .login-btn:disabled {
+        background: #93c5fd;
+        cursor: not-allowed;
+    }
+
+    .error {
+        min-height: 20px;
+        color: #dc2626;
+        margin-top: 12px;
+        text-align: center;
+        font-size: 14px;
+    }
+
+    .success {
+        color: #16a34a;
+    }
+
+    .footer {
+        text-align: center;
+        margin-top: 25px;
+        color: #6b7280;
+        font-size: 13px;
+    }
+
+    @media (max-width: 480px) {
+        .login-container {
+            padding: 25px 20px;
+        }
+
+        h1 {
+            font-size: 23px;
+        }
+
+        .options {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+        }
+    }
+</style>
+
+</head>
+
+<body>
+
+
+<div class="login-container">
+
+    <div class="logo">🏨</div>
+
+    <h1>Hotel Management</h1>
+
+    <p class="subtitle">
+        Login to continue
+    </p>
+
+    <form id="loginForm" novalidate>
+
+        <div class="input-group">
+            <label for="username">Username</label>
+
+            <input
+                type="text"
+                id="username"
+                name="username"
+                placeholder="Enter username"
+                autocomplete="username"
+                required
+            >
+        </div>
+
+        <div class="input-group">
+            <label for="password">Password</label>
+
+            <div class="password-box">
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter password"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button
+                    type="button"
+                    id="togglePassword"
+                    aria-label="Show password"
+                    title="Show password"
+                >
+                    👁
+                </button>
+
+            </div>
+        </div>
+
+        <div class="options">
+
+            <label class="remember">
+                <input
+                    type="checkbox"
+                    id="rememberMe"
+                >
+                <span>Remember Me</span>
+            </label>
+
+            <a href="#" id="forgotPassword">
+                Forgot Password?
+            </a>
+
+        </div>
+
+        <button
+            type="submit"
+            class="login-btn"
+            id="loginButton"
+        >
+            Login
+        </button>
+
+        <div
+            class="error"
+            id="error"
+            role="alert"
+            aria-live="polite"
+        ></div>
+
+    </form>
+
+    <div class="footer">
+        © 2026 Hotel Management System
+    </div>
+
+</div>
+
+<script>
+    "use strict";
+
+    /*
+     * ============================================================
+     * HMS FRONTEND CONFIGURATION
+     * ============================================================
+     */
+
+    const API_BASE_URL = "http://localhost:5000/api/v1";
+
+    const LOGIN_ENDPOINT = `${API_BASE_URL}/auth/login`;
+
+    /*
+     * ============================================================
+     * DOM ELEMENTS
+     * ============================================================
+     */
+
+    const loginForm = document.getElementById("loginForm");
+    const usernameInput = document.getElementById("username");
+    const passwordInput = document.getElementById("password");
+    const rememberMeInput = document.getElementById("rememberMe");
+    const togglePasswordButton = document.getElementById("togglePassword");
+    const loginButton = document.getElementById("loginButton");
+    const errorElement = document.getElementById("error");
+    const forgotPassword = document.getElementById("forgotPassword");
+
+    /*
+     * ============================================================
+     * PASSWORD VISIBILITY
+     * ============================================================
+     */
+
+    togglePasswordButton.addEventListener("click", function () {
+
+        const isPassword = passwordInput.type === "password";
+
+        passwordInput.type = isPassword ? "text" : "password";
+
+        togglePasswordButton.textContent = isPassword ? "🙈" : "👁";
+
+        togglePasswordButton.setAttribute(
+            "aria-label",
+            isPassword ? "Hide password" : "Show password"
+        );
+
+        togglePasswordButton.setAttribute(
+            "title",
+            isPassword ? "Hide password" : "Show password"
+        );
+    });
+
+    /*
+     * ============================================================
+     * REMEMBERED USERNAME
+     * ============================================================
+     */
+
+    const savedUsername = localStorage.getItem("hms_username");
+
+    if (savedUsername) {
+        usernameInput.value = savedUsername;
+        rememberMeInput.checked = true;
+    }
+
+    /*
+     * ============================================================
+     * ERROR MESSAGE
+     * ============================================================
+     */
+
+    function showError(message) {
+        errorElement.classList.remove("success");
+        errorElement.textContent = message;
+    }
+
+    function clearMessage() {
+        errorElement.classList.remove("success");
+        errorElement.textContent = "";
+    }
+
+    function showSuccess(message) {
+        errorElement.classList.add("success");
+        errorElement.textContent = message;
+    }
+
+    /*
+     * ============================================================
+     * BUTTON STATE
+     * ============================================================
+     */
+
+    function setLoginLoading(isLoading) {
+
+        loginButton.disabled = isLoading;
+
+        if (isLoading) {
+            loginButton.textContent = "Logging in...";
+        } else {
+            loginButton.textContent = "Login";
+        }
+    }
+
+    /*
+     * ============================================================
+     * LOGIN
+     * ============================================================
+     */
+
+    loginForm.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        clearMessage();
+
+        const username = usernameInput.value.trim();
+        const password = passwordInput.value;
+
+        /*
+         * Client-side validation
+         */
+
+        if (!username) {
+            showError("Please enter your username.");
+            usernameInput.focus();
+            return;
+        }
+
+        if (!password) {
+            showError("Please enter your password.");
+            passwordInput.focus();
+            return;
+        }
+
+        setLoginLoading(true);
+
+        try {
+
+            const response = await fetch(
+                LOGIN_ENDPOINT,
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        username: username,
+                        password: password
+                    })
+                }
+            );
+
+            /*
+             * Try to read JSON response
+             */
+
+            let result;
+
+            try {
+                result = await response.json();
+            } catch (jsonError) {
+
+                throw new Error(
+                    `Server returned an invalid response. HTTP ${response.status}`
+                );
+            }
+
+            /*
+             * Handle failed login
+             */
+
+            if (!response.ok || !result.success) {
+
+                let message = "Invalid username or password.";
+
+                if (result.message) {
+                    message = result.message;
+                }
+
+                if (
+                    result.details &&
+                    Array.isArray(result.details) &&
+                    result.details.length > 0 &&
+                    result.details[0].msg
+                ) {
+                    message = result.details[0].msg;
+                }
+
+                showError(message);
+
+                setLoginLoading(false);
+
+                return;
+            }
+
+            /*
+             * ====================================================
+             * GET JWT TOKEN
+             * ====================================================
+             */
+
+            const token =
+                result.data &&
+                result.data.token
+                    ? result.data.token
+                    : null;
+
+            if (!token) {
+
+                showError(
+                    "Login succeeded, but no authentication token was returned."
+                );
+
+                setLoginLoading(false);
+
+                return;
+            }
+
+            /*
+             * ====================================================
+             * SAVE AUTHENTICATION DATA
+             * ====================================================
+             */
+
+            localStorage.setItem(
+                "hms_token",
+                token
+            );
+
+            /*
+             * Save user information when backend provides it.
+             */
+
+            if (result.data && result.data.user) {
+
+                localStorage.setItem(
+                    "hms_user",
+                    JSON.stringify(result.data.user)
+                );
+            }
+
+            /*
+             * Backend test currently returns token with JWT payload.
+             * Save useful login information when available.
+             */
+
+            if (result.data) {
+
+                localStorage.setItem(
+                    "hms_login_data",
+                    JSON.stringify(result.data)
+                );
+            }
+
+            /*
+             * Remember username only.
+             *
+             * IMPORTANT:
+             * Never store the password in localStorage.
+             */
+
+            if (rememberMeInput.checked) {
+
+                localStorage.setItem(
+                    "hms_username",
+                    username
+                );
+
+            } else {
+
+                localStorage.removeItem("hms_username");
+            }
+
+            /*
+             * ====================================================
+             * LOGIN SUCCESS
+             * ====================================================
+             */
+
+            showSuccess("Login successful. Redirecting...");
+
+            /*
+             * Give browser a short moment to save localStorage
+             * before redirecting.
+             */
+
+            setTimeout(function () {
+
+                window.location.href = "dashboard.html";
+
+            }, 400);
+
+        } catch (error) {
+
+            console.error(
+                "HMS Login Error:",
+                error
+            );
+
+            /*
+             * Network/server error
+             */
+
+            if (error instanceof TypeError) {
+
+                showError(
+                    "Unable to connect to the HMS server. Make sure the backend is running on port 5000."
+                );
+
+            } else {
+
+                showError(
+                    error.message ||
+                    "An unexpected error occurred during login."
+                );
+            }
+
+            setLoginLoading(false);
+        }
+    });
+
+    /*
+     * ============================================================
+     * FORGOT PASSWORD
+     * ============================================================
+     *
+     * Password recovery is not connected yet because we have not
+     * implemented the backend password-reset module.
+     *
+     * We therefore do not pretend that it works.
+     */
+
+    forgotPassword.addEventListener("click", function (event) {
+
+        event.preventDefault();
+
+        showError(
+            "Password recovery is not available yet. Please contact the hotel administrator."
+        );
+    });
+
+    /*
+     * ============================================================
+     * AUTO FOCUS
+     * ============================================================
+     */
+
+    if (usernameInput.value.trim() === "") {
+        usernameInput.focus();
+    } else {
+        passwordInput.focus();
+    }
+
+</script>
+
+
+</body>
+</html>
